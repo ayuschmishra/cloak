@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "bridgeToken": {
+      "title": "Cloak bridge token",
+      "description": "Written by the Cloak installer. The extension presents it to the local service; without it the extension refuses every YouTube URL rather than assuming it is unmanaged.",
+      "type": "string"
+    },
+    "bridgeUrl": {
+      "title": "Cloak bridge URL",
+      "description": "Where the local Cloak service answers. Defaults to http://127.0.0.1:47113/policy.",
+      "type": "string"
+    }
+  },
+  "required": ["bridgeToken"]
+}

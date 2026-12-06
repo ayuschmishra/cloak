@@ -1,0 +1,286 @@
+/*
+ * Cloak design tokens — two layers, on purpose.
+ *
+ *   1. PALETTE   raw colour values. Components never reference these.
+ *   2. SEMANTIC  what a colour *means* in Cloak. Components only use these.
+ *
+ * To retheme the whole app, change the SEMANTIC block and nothing else. Swapping
+ * `--tone-time` to another hue recolours every countdown ring, every time
+ * readout and every elapsed bar in one edit, and cannot accidentally recolour the
+ * things that mean something different.
+ *
+ * Three tones carry everything, matching the reference: blue, green, amber.
+ *
+ *   tone-time       elapsed and remaining time — countdowns, rings, progress
+ *   tone-focus      focused, protected, allowed, completed — the good state
+ *   tone-attention  blocked, ended early, maximum lockdown — noticed, not alarming
+ *
+ * Plus one exception:
+ *   tone-danger     red, reserved solely for the guaranteed exit — since phase
+ *                   8.4 that is the 48-hour reset. It is the control that ends a
+ *                   committed session without a code, and it must not look like
+ *                   the ordinary amber "something happened" state.
+ *
+ * Light-first, because a focus tool should feel like a clean desk. Every colour is
+ * defined on bare :root, so nothing has its only definition inside a media query.
+ */
+
+:root {
+  /* ── 1. palette ──────────────────────────────────────────────────────── */
+
+  --p-green-50: #e8f7ee;
+  --p-green-200: #bfe8cf;
+  --p-green-500: #16a34a;
+  --p-green-400: #22c55e;
+  --p-green-300: #4ade80;
+  --p-lime-400: #84cc16;
+
+  /*
+   * Built around #21a9ee. That colour is 2.63:1 on white — excellent as a filled
+   * graphic, unreadable as text — so the family carries two working values:
+   * `vivid` for fills, and a darker same-hue shade that clears AA for type.
+   */
+  --p-blue-vivid: #21a9ee;
+  --p-blue-50: #e7f6fd;
+  --p-blue-200: #b3e2f8;
+  --p-blue-400: #119de4;
+  --p-blue-500: #0e7db6;
+  --p-blue-300: #6cc9f4;
+  --p-cyan-400: #3fd0e0;
+
+  --p-amber-50: #fef4e6;
+  --p-amber-200: #fbe0b0;
+  --p-amber-500: #d97706;
+  --p-amber-400: #f59e0b;
+  --p-amber-300: #fbbf24;
+
+  --p-red-50: #fdecec;
+  --p-red-500: #dc2626;
+  --p-red-300: #f87171;
+
+  --p-grey-0: #ffffff;
+  --p-grey-25: #fafbfc;
+  --p-grey-50: #f4f6f8;
+  --p-grey-100: #eceff3;
+  --p-grey-200: #e6e9ee;
+  --p-grey-300: #d3d8e0;
+  --p-grey-400: #98a1b0;
+  --p-grey-600: #616a78;
+  --p-grey-900: #14171c;
+
+  /* ── 2. semantic ─────────────────────────────────────────────────────── */
+
+  /* surfaces */
+  --surface: var(--p-grey-50);
+  --surface-sunken: var(--p-grey-100);
+  --card: var(--p-grey-0);
+  --card-hover: var(--p-grey-25);
+  --border: var(--p-grey-200);
+  --border-strong: var(--p-grey-300);
+
+  /* text */
+  --text: var(--p-grey-900);
+  --text-2: var(--p-grey-600);
+  --text-3: var(--p-grey-400);
+  --text-inverse: var(--p-grey-0);
+
+  /* tone: time — countdowns, rings, anything measuring duration */
+  --tone-time: var(--p-blue-500); /* text and icons: clears AA */
+  --tone-time-vivid: var(--p-blue-vivid); /* fills: bars, rings, grid cells */
+  --tone-time-bright: var(--p-blue-400);
+  --tone-time-soft: var(--p-blue-50);
+  --tone-time-border: var(--p-blue-200);
+  --tone-time-grad-from: var(--p-blue-vivid);
+  --tone-time-grad-to: var(--p-cyan-400);
+
+  /* tone: focus — protected, allowed, completed */
+  --tone-focus: var(--p-green-500);
+  --tone-focus-bright: var(--p-green-400);
+  --tone-focus-soft: var(--p-green-50);
+  --tone-focus-border: var(--p-green-200);
+  --tone-focus-grad-from: var(--p-green-500);
+  --tone-focus-grad-to: var(--p-lime-400);
+
+  /* tone: attention — blocked, ended early, degraded */
+  --tone-attention: var(--p-amber-500);
+  --tone-attention-bright: var(--p-amber-400);
+  --tone-attention-soft: var(--p-amber-50);
+  --tone-attention-border: var(--p-amber-200);
+  --tone-attention-grad-from: var(--p-amber-500);
+  --tone-attention-grad-to: var(--p-amber-300);
+
+  /* tone: danger — the guaranteed exit, and only that */
+  --tone-danger: var(--p-red-500);
+  --tone-danger-soft: var(--p-red-50);
+  --tone-danger-grad-from: var(--p-red-500);
+  --tone-danger-grad-to: var(--p-red-300);
+
+  /*
+   * Categorical palette — identity, not status.
+   *
+   * A profile's colour says *which* profile, the way the session list in the
+   * reference gives each entry its own swatch. It carries no good/bad meaning,
+   * which is why it is kept separate from the three semantic tones: reading
+   * "orange" as a warning here would be wrong.
+   */
+  --cat-blue: #21a9ee;
+  --cat-green: #22c55e;
+  --cat-amber: #f5b81f;
+  --cat-orange: #f97316;
+  --cat-violet: #8b5cf6;
+
+  /* brand mark: the one place all three tones meet */
+  --brand-grad-from: var(--p-green-400);
+  --brand-grad-to: var(--p-lime-400);
+  /* The active item is a filled green→blue gradient, as in the reference. */
+  --nav-active-from: var(--tone-focus-bright);
+  --nav-active-to: var(--tone-time-vivid);
+
+  /* geometry */
+  --r-card: 14px;
+  --r-pill: 10px;
+  --r-chip: 999px;
+  --r-cell: 3px;
+  --marker: var(--p-grey-400);
+  --gap: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 2px 4px rgba(16, 24, 40, 0.04), 0 8px 20px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+
+  /*
+   * Stock system fonts, no download. On Windows this is Segoe UI Variable, which
+   * is what the app should look like anyway — and a local-first tool that blocks
+   * the network has no business fetching a webfont to render its own timer.
+   * Tabular figures come from font-variant-numeric, not from a monospace face.
+   */
+  --font:
+    system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', BlinkMacSystemFont,
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, 'SF Mono', Menlo, monospace;
+
+  --sidebar-w: 236px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/*
+ * Dark palette. Only the palette layer and a few surface roles change — every
+ * semantic token above keeps pointing at the same role, so the meaning of a
+ * colour never shifts between themes.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --p-green-500: #34d17f;
+    --p-green-400: #3ddc84;
+    --p-green-200: #1f4632;
+    --p-green-50: #14251c;
+    --p-lime-400: #a3e635;
+
+    --p-blue-vivid: #38bdf8;
+    --p-blue-500: #4cc4f7;
+    --p-blue-400: #38bdf8;
+    --p-blue-200: #1c3a4d;
+    --p-blue-50: #0d2532;
+    --p-blue-300: #7dd6fa;
+    --p-cyan-400: #4fe0e8;
+
+    --p-amber-500: #fbbf24;
+    --p-amber-400: #fcd34d;
+    --p-amber-200: #402f10;
+    --p-amber-50: #2a1f0d;
+    --p-amber-300: #fde68a;
+
+    --p-red-500: #f87171;
+    --p-red-300: #fca5a5;
+    --p-red-50: #2b1414;
+
+    --p-grey-0: #171b22;
+    --p-grey-25: #1c212a;
+    --p-grey-50: #0e1116;
+    --p-grey-100: #080a0e;
+    --p-grey-200: #262c36;
+    --p-grey-300: #343c48;
+    --p-grey-400: #6b7684;
+    --p-grey-600: #9aa4b2;
+    --p-grey-900: #eef1f5;
+
+    --cat-blue: #38bdf8;
+    --cat-green: #3ddc84;
+    --cat-amber: #fbbf24;
+    --cat-orange: #fb923c;
+    --cat-violet: #a78bfa;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* An explicit choice wins over the system setting, in both directions. */
+:root[data-theme='dark'] {
+  --p-green-500: #34d17f;
+  --p-green-400: #3ddc84;
+  --p-green-200: #1f4632;
+  --p-green-50: #14251c;
+  --p-lime-400: #a3e635;
+
+  --p-blue-vivid: #38bdf8;
+  --p-blue-500: #4cc4f7;
+  --p-blue-400: #38bdf8;
+  --p-blue-200: #1c3a4d;
+  --p-blue-50: #0d2532;
+  --p-blue-300: #7dd6fa;
+  --p-cyan-400: #4fe0e8;
+
+  --p-amber-500: #fbbf24;
+  --p-amber-400: #fcd34d;
+  --p-amber-200: #402f10;
+  --p-amber-50: #2a1f0d;
+  --p-amber-300: #fde68a;
+
+  --p-red-500: #f87171;
+  --p-red-300: #fca5a5;
+  --p-red-50: #2b1414;
+
+  --p-grey-0: #171b22;
+  --p-grey-25: #1c212a;
+  --p-grey-50: #0e1116;
+  --p-grey-100: #080a0e;
+  --p-grey-200: #262c36;
+  --p-grey-300: #343c48;
+  --p-grey-400: #6b7684;
+  --p-grey-600: #9aa4b2;
+  --p-grey-900: #eef1f5;
+
+  --cat-blue: #38bdf8;
+  --cat-green: #3ddc84;
+  --cat-amber: #fbbf24;
+  --cat-orange: #fb923c;
+  --cat-violet: #a78bfa;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * Compatibility aliases.
+ *
+ * Older rules still name colours rather than roles. Keeping these pointed at the
+ * semantic layer means there is exactly one source of truth while the last few
+ * call sites are migrated.
+ */
+:root {
+  --accent: var(--tone-focus);
+  --accent-bright: var(--tone-focus-bright);
+  --accent-lime: var(--tone-focus-grad-to);
+  --accent-soft: var(--tone-focus-soft);
+  --accent-border: var(--tone-focus-border);
+  --blue: var(--tone-time);
+  --blue-soft: var(--tone-time-soft);
+  --amber: var(--tone-attention);
+  --amber-soft: var(--tone-attention-soft);
+  --red: var(--tone-danger);
+  --red-soft: var(--tone-danger-soft);
+}

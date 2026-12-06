@@ -1,0 +1,49 @@
+; Phase 14 — custom install/uninstall hooks, included via electron-builder's
+; `nsis.include`. Both macros are thin: almost everything real happens in
+; `main-install.js`/`main-uninstall.js` (packages/core/src/install/), run
+; here through the packaged Electron binary under ELECTRON_RUN_AS_NODE=1 —
+; the same one-shot-script technique packages/ui/src/main/service.ts already
+; uses for dev-mode. See those two files' own doc comments for the full
+; reasoning and the exact order of operations.
+;
+; NOT yet run end to end on a real machine as part of this pass — that is
+; exactly what tests/phase14/WINDOWS.md's manual walkthrough is for. Every
+; piece this calls into (data-dir-acl, extension-policy, scheduled-task,
+; uninstall-check) is unit-tested against a fake command runner; this file
+; is the one part of the phase that can only be proven by actually running
+; the installer.
+
+; SetEnvironmentVariable without an A/W suffix: electron-builder builds a
+; Unicode installer, and the System plugin then picks the W function to match
+; the `t` (wide) strings. The A variant read only the first character of the
+; name, so ELECTRON_RUN_AS_NODE was never set and Cloak.exe started as the
+; app instead of running the script (VM test X54-X58, 19 Oct 2026).
+; The uninstall helper's "locked" answer is exit 10, not 1, so a crash or a
+; wrong launch (exit 1) can never be mistaken for a locked session.
+
+!macro customInstall
+  DetailPrint "Cloak: setting up the enforcement service"
+  System::Call 'kernel32::SetEnvironmentVariable(t, t) i("ELECTRON_RUN_AS_NODE", "1") .r0'
+  nsExec::ExecToLog '"$INSTDIR\Cloak.exe" "$INSTDIR\resources\install\main-install.js" --install-dir="$INSTDIR"'
+  Pop $0
+  System::Call 'kernel32::SetEnvironmentVariable(t, t) i("ELECTRON_RUN_AS_NODE", "") .r0'
+  ${If} $0 != 0
+    MessageBox MB_OK|MB_ICONSTOP "Cloak could not finish setting up ($0). Check the install log, or run RECOVERY.md's by-hand steps."
+    Abort
+  ${EndIf}
+!macroend
+
+!macro customUnInstall
+  DetailPrint "Cloak: checking whether a session is locked"
+  System::Call 'kernel32::SetEnvironmentVariable(t, t) i("ELECTRON_RUN_AS_NODE", "1") .r0'
+  nsExec::ExecToLog '"$INSTDIR\Cloak.exe" "$INSTDIR\resources\install\main-uninstall.js"'
+  Pop $0
+  System::Call 'kernel32::SetEnvironmentVariable(t, t) i("ELECTRON_RUN_AS_NODE", "") .r0'
+  ${If} $0 == 10
+    MessageBox MB_OK|MB_ICONSTOP "Cloak is locked. End the session first — with your stop code, or with the 48-hour reset — then uninstall again."
+    Abort
+  ${EndIf}
+
+  DetailPrint "Cloak: restoring the machine"
+  ExecWait '"$INSTDIR\cloak-recover.exe"'
+!macroend

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-ext/
+dist-sea/
+out/
+build/
+coverage/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+.vite/
+.cloak-dev/
+packages/ui/preview/
+packages/ui/release/
+# Bundled by build-install-helpers.mjs — generated, not source.
+packages/ui/resources/install/
+
+# Files the Claude desktop app delivers into this folder.
+Claude outputs/

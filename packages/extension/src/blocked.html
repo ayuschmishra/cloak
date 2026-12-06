@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Blocked by Cloak</title>
+<style>
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    font:
+      15px/1.6 system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    background: #f7f8fa;
+    color: #16181d;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #14161a;
+      color: #e8eaee;
+    }
+  }
+  main {
+    max-width: 30rem;
+    padding: 2rem;
+    text-align: center;
+  }
+  h1 {
+    font-size: 1.35rem;
+    margin: 0 0 0.6rem;
+  }
+  p {
+    margin: 0 0 0.8rem;
+    color: #5b6270;
+  }
+  @media (prefers-color-scheme: dark) {
+    p {
+      color: #9aa2b1;
+    }
+  }
+  code {
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+</style>
+<main>
+  <h1>Not part of this session</h1>
+  <p id="why">This page is outside the rules you set when the session started.</p>
+  <p><code id="target"></code></p>
+  <p>
+    Your session is still running. It will end on its own, or you can end it in Cloak.
+  </p>
+</main>
+<script type="module" src="blocked.js"></script>

@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Cloak Website Filter",
+  "version": "1.0.0",
+  "description": "Enforces the website and YouTube rules set in the Cloak desktop app (Windows) during a focus session. Requires Cloak to be installed and configured — without it, this extension blocks all websites by design, since it cannot verify what should be allowed.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsBMipk0wLyWEowL3DBR0zxJJCSopqHxIMMXfslbZjOzbAa8fdlazk647B28TrLn09CDlpB6+znuM2ozpcaH3lUmHu9NXlM+OpuXzL74601KWWNFJxLRWzMrQ+kvXkYZ2srQsuWjijBDR9eP83iUZYeS+h1UEt5CHbDT7YURT7s5bg58ZrGSUJ09p1aedNO5vRkY3I9AdWByLGb1w6bVvpw03aa11xsCthPCPuQ+f68wiyDGOIXn6Wrt31irky/6Pf70/NvmCWBCHTnLzTApFCZTT7KGBwLHUYKXVu5JtcmhEXoPtlefcuSfn/MeiLG86efMJ7GRua8m3aSoOgq3e4QIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage", "webNavigation", "scripting", "alarms", "tabs"],
+  "incognito": "spanning",
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["blocked.html"], "matches": ["<all_urls>"] }
+  ],
+  "storage": { "managed_schema": "managed-schema.json" }
+}

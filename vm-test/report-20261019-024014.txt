@@ -1,0 +1,28 @@
+﻿Cloak VM check
+time    : 10/19/2026 02:40:14
+computer: VOLDEMORT
+====================================================
+
+[1] Install directory and service programs
+    C:\Program Files\Cloak exists : False
+    cloak-core.exe : False
+    cloak-watchdog.exe : False
+    cloak-recover.exe : False
+
+[2] Background task  (Cloak-Watchdog)
+    (task not found)
+
+[3] Hosts file  (lines Cloak added)
+    (none)
+
+[4] Firewall  (rules in the 'Cloak' group)
+    Cloak firewall rule count: 0
+
+[5] Firewall default outbound, per profile
+    Domain  : NotConfigured
+    Private : NotConfigured
+    Public  : NotConfigured
+
+[6] Browser-extension policy keys
+    Chrome: (none)
+    Edge  : (none)

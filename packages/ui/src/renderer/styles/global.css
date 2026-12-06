@@ -1,0 +1,1299 @@
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 3px solid var(--surface);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
+}
+
+/* ── app shell ─────────────────────────────────────────────────────────── */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  height: 100%;
+  overflow: hidden;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.main-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 24px 32px;
+}
+
+/* ── sidebar ───────────────────────────────────────────────────────────── */
+
+.sidebar {
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px 12px;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 18px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  /* The artwork carries its own rounded corners and gradient. */
+  object-fit: contain;
+  display: block;
+}
+
+/* The idle-state placeholder, which is a tinted tile rather than the logo. */
+.tile-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--tone-time);
+  background: linear-gradient(135deg, var(--tone-time-soft), var(--tone-focus-soft));
+  border: 1px solid var(--tone-time-border);
+}
+
+.brand-name {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.nav-group + .nav-group {
+  margin-top: 18px;
+}
+
+.nav-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 0 10px 7px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background 0.14s var(--ease),
+    color 0.14s var(--ease);
+}
+
+.nav-item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.nav-item[aria-current='page'] {
+  background: linear-gradient(100deg, var(--nav-active-from), var(--nav-active-to));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+
+.nav-item[aria-current='page'] .nav-icon {
+  color: #fff;
+}
+.nav-item[aria-current='page'] .nav-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.nav-item:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.nav-icon {
+  flex: none;
+  color: var(--text-3);
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--r-chip);
+  /* Blocked attempts are an attention count, not a success count. */
+  background: var(--tone-attention-soft);
+  color: var(--tone-attention);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* ── topbar ────────────────────────────────────────────────────────────── */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px 16px;
+  flex: none;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.topbar-spacer {
+  flex: 1;
+}
+
+/* ── cards ─────────────────────────────────────────────────────────────── */
+
+.card {
+  min-width: 0;
+  /*
+   * Card internals respond to the CARD's width, not the window's. A card that is
+   * half-width at 1400px has the same layout problem as a full-width one at
+   * 700px, and viewport breakpoints cannot tell those apart.
+   */
+  container-type: inline-size;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.card-title svg {
+  color: var(--text-3);
+}
+.card-head-extra {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-body {
+  padding: 16px;
+}
+.card-body.tight {
+  padding: 12px;
+}
+.card-body.flush {
+  padding: 0;
+}
+
+/* ── grid ──────────────────────────────────────────────────────────────── */
+
+.grid {
+  display: grid;
+  gap: var(--gap);
+}
+.grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid.cols-12 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.span-3 {
+  grid-column: span 3;
+}
+.span-4 {
+  grid-column: span 4;
+}
+.span-5 {
+  grid-column: span 5;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-7 {
+  grid-column: span 7;
+}
+.span-8 {
+  grid-column: span 8;
+}
+.span-12 {
+  grid-column: span 12;
+}
+
+/*
+ * Responsive ladder.
+ *
+ * Four steps, each fixing what actually breaks at that width rather than
+ * collapsing everything at once:
+ *
+ *   ≤1320  three-across rows become two; the widest cards go full width
+ *   ≤1080  everything stacks; the sidebar drops to icons only
+ *   ≤820   card headers wrap so a legend and a segmented control stop colliding
+ *   ≤620   the sidebar becomes a top bar and the day grid halves its columns
+ */
+
+@media (max-width: 1320px) {
+  /*
+   * Everything narrower than full width becomes exactly half, so neighbours keep
+   * pairing up. Collapsing them to different widths — 5→6 but 7→12 — left the
+   * wider card stranded on its own row with half the previous row empty beside it.
+   */
+  .grid.cols-12 > .span-3,
+  .grid.cols-12 > .span-4,
+  .grid.cols-12 > .span-5,
+  .grid.cols-12 > .span-6,
+  .grid.cols-12 > .span-7,
+  .grid.cols-12 > .span-8 {
+    grid-column: span 6;
+  }
+  .grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  :root {
+    --sidebar-w: 62px;
+  }
+
+  /*
+   * Icons only. The labels are bare text nodes, not elements, so they cannot be
+   * hidden with a child selector — `font-size: 0` is what actually collapses
+   * them. The icons keep their size because SVG width/height are attributes.
+   */
+  .sidebar {
+    padding: 14px 8px 10px;
+    align-items: center;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 9px 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .nav-item svg {
+    flex: none;
+  }
+  .nav-badge {
+    display: none;
+  }
+  .nav-label,
+  .brand-name,
+  .brand > .col {
+    display: none;
+  }
+  .brand {
+    justify-content: center;
+    padding: 4px 0 16px;
+  }
+  .sidebar-foot .segmented {
+    flex-direction: column;
+  }
+  .sidebar-foot .segmented button {
+    font-size: 0;
+    padding: 8px 0;
+  }
+
+  /* Two columns, not one — 1080px still has room for a pair of cards.
+     `.span-12` must stay full width, so it is excluded. */
+  .grid.cols-12 > [class*='span-']:not(.span-12) {
+    grid-column: span 6;
+  }
+  .grid.cols-2,
+  .grid.cols-3,
+  .grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-scroll {
+    padding: 0 16px 24px;
+  }
+  .topbar {
+    padding: 14px 16px 12px;
+  }
+}
+
+@media (max-width: 820px) {
+  /* A legend beside a segmented control is the first thing to collide. */
+  .card-head {
+    flex-wrap: wrap;
+    row-gap: 9px;
+  }
+  .card-head-extra {
+    flex-wrap: wrap;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .topbar-spacer {
+    flex-basis: 100%;
+    height: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Below this a half column is ~350px, which is narrower than the content
+     inside it wants to be. Matching the selector shape used at 1080 so source
+     order decides rather than specificity. */
+  .grid.cols-12 > [class*='span-']:not(.nothing) {
+    grid-column: span 12;
+  }
+  .grid.cols-2,
+  .grid.cols-3,
+  .grid.cols-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .metric-row {
+    grid-template-columns: minmax(72px, 1fr) minmax(0, 1.4fr) auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  /* The sidebar becomes a scrolling strip along the top. */
+  .sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .nav-group {
+    display: flex;
+    gap: 4px;
+    margin: 0 !important;
+  }
+  .sidebar-foot {
+    margin-top: 0;
+    padding-top: 0;
+    margin-left: auto;
+  }
+  .sidebar-foot .segmented {
+    flex-direction: row;
+  }
+
+  .legend {
+    gap: 10px;
+    font-size: 10.5px;
+  }
+  .countdown {
+    font-size: 30px !important;
+  }
+}
+
+/* ── controls ──────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  transition:
+    background 0.14s var(--ease),
+    border-color 0.14s var(--ease),
+    transform 0.06s var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--tone-focus-bright), var(--tone-focus));
+  border-color: transparent;
+  color: #04220f;
+  font-weight: 620;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+}
+.btn.primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  background: linear-gradient(135deg, var(--tone-focus-bright), var(--tone-focus));
+}
+/* Time-toned action: used where the verb is about duration, not permission. */
+.btn.time {
+  background: linear-gradient(
+    135deg,
+    var(--tone-time-grad-from),
+    var(--tone-time-grad-to)
+  );
+  border-color: transparent;
+  color: #fff;
+  font-weight: 620;
+}
+.btn.time:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: linear-gradient(
+    135deg,
+    var(--tone-time-grad-from),
+    var(--tone-time-grad-to)
+  );
+}
+
+.btn.danger {
+  color: var(--tone-danger);
+  border-color: var(--tone-danger-soft);
+  background: var(--tone-danger-soft);
+}
+.btn.danger:hover:not(:disabled) {
+  filter: brightness(0.97);
+  background: var(--tone-danger-soft);
+}
+
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+.btn.ghost:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn.lg {
+  padding: 11px 20px;
+  font-size: 14px;
+}
+.btn.sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.btn.block {
+  width: 100%;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-sunken);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  padding: 5px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 550;
+  transition:
+    background 0.14s var(--ease),
+    color 0.14s var(--ease);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Read-only, not absent: the selected option stays legible so the user can see
+   what the running session is using, they just cannot move it. */
+.segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.segmented button:disabled[aria-pressed='true'] {
+  opacity: 0.8;
+}
+
+.field {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  font-size: 13px;
+}
+.field::placeholder {
+  color: var(--text-3);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--tone-time);
+  box-shadow: 0 0 0 3px var(--tone-time-soft);
+}
+
+textarea.field {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.55;
+}
+
+/* ── break-length slider ────────────────────────────────────────────────────
+   The track is painted in two parts from the `--earned` custom property the
+   component sets: green up to the break time that has been earned, grey beyond
+   it. The slider still runs the whole range, so the budget is legible on the
+   control being used to spend it rather than only in a sentence underneath.
+
+   Styled by hand per engine because a range input has no cross-browser way to
+   share one rule: WebKit wants ::-webkit-slider-thumb, Gecko wants
+   ::-moz-range-thumb, and a selector list containing an unknown pseudo-element
+   is dropped whole by both. */
+.break-slider {
+  --earned: 100%;
+  width: 100%;
+  height: 22px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.break-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.break-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--tone-focus-grad-from) 0,
+    var(--tone-focus-grad-to) var(--earned),
+    var(--surface-sunken) var(--earned),
+    var(--surface-sunken) 100%
+  );
+}
+.break-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--tone-focus-grad-from) 0,
+    var(--tone-focus-grad-to) var(--earned),
+    var(--surface-sunken) var(--earned),
+    var(--surface-sunken) 100%
+  );
+}
+.break-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  margin-top: -5.5px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--tone-focus);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s var(--ease);
+}
+.break-slider::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--tone-focus);
+  box-shadow: var(--shadow-sm);
+}
+.break-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.break-slider:focus-visible {
+  outline: none;
+}
+.break-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--tone-focus-soft);
+}
+.break-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--tone-focus-soft);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--r-chip);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+  min-width: 240px;
+}
+.search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  flex: 1;
+  font-size: 13px;
+}
+
+/* ── chips, pills, misc ────────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-chip);
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.chip.tone-focus {
+  background: var(--tone-focus-soft);
+  color: var(--tone-focus);
+  border-color: var(--tone-focus-border);
+}
+.chip.tone-time {
+  background: var(--tone-time-soft);
+  color: var(--tone-time);
+  border-color: var(--tone-time-border);
+}
+.chip.tone-attention {
+  background: var(--tone-attention-soft);
+  color: var(--tone-attention);
+  border-color: var(--tone-attention-border);
+}
+.chip.tone-danger {
+  background: var(--tone-danger-soft);
+  color: var(--tone-danger);
+  border-color: transparent;
+}
+
+/* Identity swatch — square, so it never reads as a status dot. */
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+  display: inline-block;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.dot.tone-focus {
+  background: var(--tone-focus-bright);
+}
+.dot.tone-time {
+  background: var(--tone-time);
+}
+.dot.tone-attention {
+  background: var(--tone-attention-bright);
+}
+.dot.tone-danger {
+  background: var(--tone-danger);
+}
+.dot.tone-neutral {
+  background: var(--text-3);
+}
+
+.dot.pulse {
+  animation: pulse 2.2s var(--ease) infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  60% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+.dot.tone-focus.pulse {
+  color: color-mix(in srgb, var(--tone-focus-bright) 45%, transparent);
+}
+.dot.tone-time.pulse {
+  color: color-mix(in srgb, var(--tone-time) 45%, transparent);
+}
+
+.muted {
+  color: var(--text-2);
+}
+.dim {
+  color: var(--text-3);
+}
+.mono {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.between {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  border: 0;
+  margin: 0;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.list-row:last-child {
+  border-bottom: 0;
+}
+.list-row:hover {
+  background: var(--card-hover);
+}
+
+.empty {
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+/* ── progress ──────────────────────────────────────────────────────────── */
+
+.bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  overflow: hidden;
+  flex: 1;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  /* Default; every call site passes an explicit tone gradient inline. */
+  background: linear-gradient(
+    90deg,
+    var(--tone-focus-grad-from),
+    var(--tone-focus-grad-to)
+  );
+  transition: width 0.5s var(--ease);
+}
+.bar.thick {
+  height: 10px;
+}
+
+/* ── the countdown ─────────────────────────────────────────────────────── */
+
+.countdown {
+  /* System face with tabular figures: fixed-width digits without downloading a
+     monospace font just so the seconds stop jittering. */
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--r-card);
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.banner.tone-attention {
+  background: var(--tone-attention-soft);
+  color: var(--tone-attention);
+  border-color: currentColor;
+}
+.banner.tone-danger {
+  background: var(--tone-danger-soft);
+  color: var(--tone-danger);
+  border-color: currentColor;
+}
+.banner.tone-focus {
+  background: var(--tone-focus-soft);
+  color: var(--tone-focus);
+  border-color: var(--tone-focus-border);
+}
+.banner strong {
+  color: var(--text);
+}
+
+/* ── dialog step body ──────────────────────────────────────────────────── */
+
+/*
+ * Prose, not a flex column. Wrapping this in `.col` made every inline <strong>
+ * a flex item on its own line, which shredded the sentence in the exit dialog —
+ * the one screen where clear reading matters most.
+ */
+.step-body {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.step-body > * + * {
+  margin-top: 9px;
+}
+.step-body p {
+  margin: 0;
+}
+.step-body .field {
+  display: block;
+}
+
+/* ── day grid ──────────────────────────────────────────────────────────── */
+
+/*
+ * The day in fifteen-minute blocks. Dense on purpose: a whole waking day fits in
+ * one card, and the shape of a good day is legible at a glance without reading
+ * a single number.
+ */
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  /* Without a cap the cells balloon to ~100px each once the card spans the full
+     width, which reads as a grid of buttons rather than a heat map. */
+  max-width: 392px;
+}
+
+.day-cell {
+  aspect-ratio: 1;
+  border-radius: var(--r-cell);
+  background: var(--surface-sunken);
+  transition: background 0.2s var(--ease);
+}
+
+.day-cell.focused {
+  background: var(--tone-focus-bright);
+}
+/* Full-strength #21a9ee, matching the reference's grid. */
+.day-cell.scheduled {
+  background: var(--tone-time-vivid);
+}
+
+/*
+ * Blocked is an annotation, not a replacement. The cell keeps its focused green
+ * — you *were* focused — and gains an amber ring for the friction. Painting it
+ * solid amber erased the focus, which was both uglier and less true.
+ */
+.day-cell.blocked {
+  background: var(--tone-focus-bright);
+  box-shadow: inset 0 0 0 1.5px var(--tone-attention);
+}
+
+/* A quiet position marker. A saturated outline here pulled the eye straight to
+   the least interesting square on the grid. */
+.day-cell.now {
+  outline: 1.5px solid var(--marker);
+  outline-offset: 1px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* ── metric rows (name · bar · value) ──────────────────────────────────── */
+
+.metric-row {
+  display: grid;
+  grid-template-columns: minmax(84px, 1fr) minmax(0, 2.2fr) auto;
+  align-items: center;
+  gap: 11px;
+  font-size: 12.5px;
+}
+.metric-row + .metric-row {
+  margin-top: 10px;
+}
+.metric-row .value {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  font-size: 12px;
+  min-width: 46px;
+  text-align: right;
+}
+
+/* ── container queries: card internals ─────────────────────────────────── */
+
+@container (max-width: 560px) {
+  .card-head {
+    flex-wrap: wrap;
+    row-gap: 9px;
+  }
+  .card-head-extra {
+    flex-wrap: wrap;
+  }
+  .metric-row {
+    grid-template-columns: minmax(64px, 1fr) minmax(0, 1.3fr) auto;
+  }
+}
+
+@container (max-width: 400px) {
+  .card-title {
+    white-space: normal;
+  }
+  .legend {
+    gap: 10px;
+  }
+}
+
+/* ── the session strip ─────────────────────────────────────────────────── */
+
+/*
+ * Three blocks — ring, countdown, actions — that must not overlap when the card
+ * narrows. They were laid out as a non-wrapping row, so at ~1000px the timer ran
+ * straight through the "closing this window" note.
+ */
+.session-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 8px;
+}
+
+.session-strip-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.session-strip-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+@container (max-width: 620px) {
+  .session-strip-actions {
+    margin-left: 0;
+    align-items: stretch;
+    width: 100%;
+  }
+  .session-strip-actions .btn {
+    width: 100%;
+  }
+  .session-strip-actions span {
+    text-align: left !important;
+    max-width: none !important;
+  }
+}
+
+/* The remove button inside a chip. Sized to stay a comfortable target without
+   making the chip itself taller than the text beside it. */
+.chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin: -2px -3px -2px 1px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+}
+.chip-x:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* ── the week's bars, on the statistics screen ──────────────────────────── */
+
+.week-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+.week-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+/*
+ * A definite height, and a plain block rather than a flex item. The fill below
+ * is sized as a percentage of it, and a percentage height only resolves against
+ * a parent that has one.
+ */
+.week-bar-track {
+  width: 100%;
+  height: 132px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface-sunken);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.week-bar-fill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px;
+  background: linear-gradient(
+    180deg,
+    var(--tone-time-grad-to),
+    var(--tone-time-grad-from)
+  );
+}
+.week-bar-value {
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  min-height: 14px;
+}
+.week-bar-day {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/*
+ * A month of bars. Narrower gaps, and no figure above each bar — thirty of
+ * those collide; the figure is in each bar's tooltip and accessible name.
+ * The day labels keep their height when blank, so the baseline stays level.
+ */
+.week-bars.dense {
+  gap: 3px;
+}
+.week-bars.dense .week-bar-value {
+  display: none;
+}
+.week-bars.dense .week-bar-day {
+  font-size: 10.5px;
+  min-height: 14px;
+}
+
+/* ── the failed-state screen ────────────────────────────────────────────── */
+
+/*
+ * Takes the whole window. There is no sidebar and no navigation on purpose: every
+ * other screen describes a machine whose state Cloak cannot vouch for, and
+ * offering a way to them would imply it can.
+ */
+.failed-screen {
+  height: 100%;
+  overflow-y: auto;
+  padding: 34px 24px 40px;
+  background: var(--surface);
+}
+.failed-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.failed-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 4px;
+}
+.failed-head h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.failed-mark {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--tone-attention);
+  background: var(--tone-attention-soft);
+}
+.recover-commands {
+  margin: 10px 0;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.75;
+  font-family: var(--font-mono);
+  /* Long commands scroll inside the block rather than widening the window. */
+  overflow-x: auto;
+  white-space: pre;
+}

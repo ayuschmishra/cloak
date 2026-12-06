@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the rules for each lockdown level > maximum 1`] = `
+[
+  "New-NetFirewallRule -DisplayName 'Cloak local network' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -RemoteAddress 'LocalSubnet' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak service cloak-core.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program '%ProgramFiles%\\Cloak\\cloak-core.exe' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak doh resolvers' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -RemoteAddress '1.1.1.1','1.0.0.1','2606:4700:4700::1111','2606:4700:4700::1001','8.8.8.8','8.8.4.4','2001:4860:4860::8888','2001:4860:4860::8844','9.9.9.9','149.112.112.112','2620:fe::fe','2620:fe::9','208.67.222.222','208.67.220.220','94.140.14.14','94.140.15.15','45.90.28.0','45.90.30.0' -Protocol TCP -RemotePort '443','853' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak external dns' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -Protocol UDP -RemotePort '53' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak vpn wireguard.exe' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -Program 'C:\\Program Files\\WireGuard\\wireguard.exe' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak vpn ports udp' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -Protocol UDP -RemotePort '1194','1723','500','4500','51820','9001','9050' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak vpn ports tcp' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -Protocol TCP -RemotePort '1194','1723','500','4500','51820','9001','9050' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak allowed app chrome.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak allowed app code.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Users\\ayush\\AppData\\Local\\Programs\\VS Code\\Code.exe' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak allowed app winword.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak browser brave.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe' | Out-Null",
+]
+`;
+
+exports[`the rules for each lockdown level > strict 1`] = `
+[
+  "New-NetFirewallRule -DisplayName 'Cloak local network' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -RemoteAddress 'LocalSubnet' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak service cloak-core.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program '%ProgramFiles%\\Cloak\\cloak-core.exe' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak doh resolvers' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -RemoteAddress '1.1.1.1','1.0.0.1','2606:4700:4700::1111','2606:4700:4700::1001','8.8.8.8','8.8.4.4','2001:4860:4860::8888','2001:4860:4860::8844','9.9.9.9','149.112.112.112','2620:fe::fe','2620:fe::9','208.67.222.222','208.67.220.220','94.140.14.14','94.140.15.15','45.90.28.0','45.90.30.0' -Protocol TCP -RemotePort '443','853' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak external dns' -Group 'Cloak' -Direction Outbound -Action Block -Profile Any -Enabled True -Protocol UDP -RemotePort '53' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak allowed app chrome.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak allowed app winword.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE' | Out-Null",
+  "New-NetFirewallRule -DisplayName 'Cloak browser brave.exe' -Group 'Cloak' -Direction Outbound -Action Allow -Profile Any -Enabled True -Program 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe' | Out-Null",
+]
+`;

@@ -1,0 +1,1255 @@
+/*
+ * The Cold Turkey layout.
+ *
+ * Layout and sizes come from Cold Turkey Blocker 4.9's own interface (read with
+ * REA and from screenshots): a frame around a page panel with a rounded top
+ * tab, block rows with a 5px left edge that turns green while the block runs,
+ * 33px Antonio section titles and 26px dialog titles. The colours are Cloak's
+ * own — every one below is a token from tokens.css, so Light and Dark look the
+ * way they always have. No Cold Turkey code or image is used.
+ *
+ * Loaded after global.css, so these rules win over the older card styles.
+ */
+
+@font-face {
+  font-family: 'Antonio';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/antonio-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Antonio';
+  font-weight: 500;
+  font-display: block;
+  src: url('../assets/fonts/antonio-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Antonio';
+  font-weight: 700;
+  font-display: block;
+  src: url('../assets/fonts/antonio-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-latin-700-normal.woff2') format('woff2');
+}
+
+/* Roles for this layout, all mapped onto Cloak's existing palette. */
+:root {
+  --chrome: var(--card);
+  --chrome-text: var(--text);
+  --chrome-active: var(--surface);
+  --panel: var(--surface);
+  --row: var(--card);
+  --row-hover: var(--card-hover);
+  --row-edge: var(--border-strong);
+  --well: var(--surface-sunken);
+  --ct-green: var(--tone-focus-bright);
+  --green-hover: var(--tone-focus);
+  --font-head: 'Antonio', 'Bahnschrift Condensed', 'Arial Narrow', sans-serif;
+}
+
+/* ── frame ─────────────────────────────────────────────────────────────── */
+
+body {
+  background: var(--chrome);
+}
+
+.app {
+  grid-template-columns: var(--sidebar-w) 1fr;
+  background: var(--chrome);
+}
+
+.main {
+  background: var(--chrome);
+  padding: 0 12px 12px 0;
+}
+
+/* ── sidebar ───────────────────────────────────────────────────────────── */
+
+.sidebar {
+  background: var(--chrome);
+  color: var(--chrome-text);
+  border: 0;
+  padding: 14px 0 12px;
+}
+
+.brand {
+  padding: 2px 16px 18px;
+  gap: 8px;
+  align-items: center;
+}
+.brand-mark {
+  width: 26px;
+  height: 26px;
+}
+.brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.brand-small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.brand-name {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-item {
+  margin: 0 12px;
+  width: auto;
+  padding: 7px 12px 8px 14px;
+  font-weight: 650;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px;
+}
+.ext-btn,
+.hint-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tone-focus);
+  background: var(--tone-focus-soft);
+  border: 1px solid var(--tone-focus-border);
+  text-align: center;
+}
+.ext-btn:hover,
+.hint-btn:hover {
+  filter: brightness(1.06);
+}
+.ext-btn.bad {
+  color: var(--tone-danger);
+  background: var(--tone-danger-soft);
+  border-color: var(--tone-danger-soft);
+}
+.hint-btn {
+  color: var(--tone-attention);
+  background: var(--tone-attention-soft);
+  border: 1px solid var(--tone-attention-border);
+}
+
+/* ── page tabs and panel ───────────────────────────────────────────────── */
+
+.topbar {
+  padding: 12px 0 0;
+  gap: 2px;
+  align-items: flex-end;
+  min-height: 50px;
+}
+.top-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 5px 5px 0 0;
+  padding: 9px 14px 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 5px solid transparent;
+}
+.top-tab:hover {
+  background: var(--panel);
+  color: var(--text);
+}
+.top-tab[aria-selected='true'] {
+  background: var(--panel);
+  color: var(--text);
+  border-bottom-color: var(--ct-green);
+}
+.top-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tone-time);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 0 6px 12px;
+}
+
+.main-scroll {
+  background: var(--panel);
+  border-radius: 0 var(--r-card) var(--r-card) var(--r-card);
+  border: 1px solid var(--border);
+  padding: 22px 30px 30px;
+}
+
+/* ── headings and text ─────────────────────────────────────────────────── */
+
+.ct-page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ct-page > section + section {
+  margin-top: 18px;
+}
+.ct-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.ct-section-extra {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ct-title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: 33px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  margin: 6px 0;
+  color: var(--text);
+}
+.ct-info {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 18px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.ct-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 700;
+  color: var(--text);
+}
+.ct-link:hover {
+  text-decoration: underline;
+}
+.ct-help {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.ct-help code,
+.ct-help strong {
+  color: var(--text);
+}
+.ct-help code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--well);
+}
+.ct-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.ct-note.warn {
+  color: var(--tone-attention);
+}
+.ct-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tone-danger);
+}
+.ct-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.tone-focus {
+  color: var(--tone-focus);
+  font-weight: 700;
+}
+.tone-attention {
+  color: var(--tone-attention);
+  font-weight: 700;
+}
+
+/* ── buttons, inputs, switches ─────────────────────────────────────────── */
+
+.btn {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 6px 14px;
+  gap: 6px;
+}
+.btn.icon {
+  width: 36px;
+  height: 30px;
+  padding: 0;
+}
+.btn.sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.field,
+.ct-select {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.field::placeholder {
+  color: var(--text-3);
+  text-align: center;
+}
+.ct-select {
+  padding-right: 6px;
+  min-width: 130px;
+}
+
+.ct-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.ct-switch-track {
+  position: relative;
+  width: 40px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  border: 2px solid var(--border-strong);
+  flex: none;
+  transition: background 0.15s;
+}
+.ct-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition: left 0.15s;
+}
+.ct-switch[aria-checked='true'] .ct-switch-track {
+  background: var(--ct-green);
+  border-color: var(--ct-green);
+}
+.ct-switch[aria-checked='true'] .ct-switch-knob {
+  left: 24px;
+  background: #fff;
+}
+.ct-switch:hover:not(:disabled) .ct-switch-track {
+  border-color: var(--text-3);
+}
+.ct-switch[aria-checked='true']:hover:not(:disabled) .ct-switch-track {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+}
+.ct-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ct-switch-text {
+  min-width: 22px;
+  text-align: left;
+}
+
+.ct-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text);
+}
+.ct-check input {
+  accent-color: var(--ct-green);
+  width: 15px;
+  height: 15px;
+}
+.ct-field-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* Cold Turkey's green radio-pill rows (break and lock types). */
+.segmented {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  background: var(--row);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 5px 12px 5px 9px;
+  box-shadow: none;
+}
+.segmented button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: currentColor;
+  flex: none;
+}
+.segmented button:hover:not(:disabled) {
+  background: var(--row-hover);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--ct-green);
+  color: #04220f;
+  box-shadow: none;
+}
+.segmented button[aria-pressed='true']::before {
+  background: var(--card);
+  border-color: #fff;
+}
+
+/* ── block rows ────────────────────────────────────────────────────────── */
+
+.ct-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 6px 0 16px;
+}
+.ct-block {
+  background: var(--row);
+  border: 1px solid var(--row);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--row-edge);
+  border-radius: var(--r-pill);
+  padding: 12px 15px 11px;
+}
+.ct-block:hover {
+  background: var(--row-hover);
+}
+.ct-block.running {
+  border-left-color: var(--ct-green);
+}
+.ct-block-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+}
+.ct-block-name {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+}
+.ct-block-name:hover:not(.static) {
+  text-decoration: underline;
+}
+.ct-rename {
+  font-size: 15px;
+  font-weight: 700;
+  max-width: 280px;
+}
+.ct-block-tools {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.ct-block:hover .ct-block-tools,
+.ct-block:focus-within .ct-block-tools {
+  opacity: 1;
+}
+.ct-block-tools button {
+  border: 0;
+  background: none;
+  padding: 3px 4px;
+  color: var(--text-2);
+  border-radius: 4px;
+}
+.ct-block-tools button:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.ct-block-links {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+  gap: 10px;
+  margin-top: 6px;
+}
+.ct-block-links > button,
+.ct-block-links > span {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ct-block-links > button:hover {
+  text-decoration: underline;
+}
+.ct-block-links > :last-child {
+  text-align: right;
+  justify-self: end;
+}
+.ct-lock-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ct-block-links.static > span {
+  font-weight: 600;
+}
+.ct-new {
+  align-self: flex-start;
+}
+
+.ct-active .ct-active-time {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.ct-active .ct-active-time .countdown {
+  font-size: 15px;
+  color: var(--text);
+}
+.ct-progress {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--well);
+  margin: 10px 0 4px;
+  overflow: hidden;
+}
+.ct-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--ct-green);
+}
+.ct-active-breaks {
+  margin-top: 12px;
+  max-width: 560px;
+}
+
+/* ── tables on the dashboard ───────────────────────────────────────────── */
+
+.ct-table {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 8px;
+}
+.ct-table-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 0.8fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.ct-table-row:nth-child(odd) {
+  background: var(--row);
+}
+.ct-table-row:hover {
+  background: var(--row-hover);
+}
+.ct-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: var(--row);
+  border-left: 5px solid var(--tone-attention);
+  font-size: 13px;
+}
+.ct-hint.tone-danger {
+  border-left-color: var(--tone-danger);
+}
+.ct-hint .grow {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.ct-focus-row {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+.ct-panel {
+  background: var(--row);
+  border-radius: 5px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.ct-focus-row > .ct-panel:first-child {
+  flex: 0 0 320px;
+}
+
+/* ── dialogs ───────────────────────────────────────────────────────────── */
+
+.ct-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(8, 10, 14, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+.ct-dialog {
+  width: min(480px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lg);
+  padding: 20px;
+  color: var(--text);
+}
+.ct-dialog.wide {
+  width: min(780px, 100%);
+}
+.ct-dialog-title {
+  font-size: 26px;
+  text-align: center;
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ct-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ct-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ct-dtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.ct-dtab {
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 7px 12px 6px;
+  border-bottom: 4px solid transparent;
+  margin-bottom: -1px;
+}
+.ct-dtab:hover {
+  border-bottom-color: var(--green-hover);
+}
+.ct-dtab[aria-selected='true'] {
+  border-bottom-color: var(--ct-green);
+}
+.ct-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.ct-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ct-entry-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ct-entry-row .field {
+  flex: 1;
+  min-width: 0;
+}
+.ct-listbox {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  height: 218px;
+  overflow-y: auto;
+  background: var(--well);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  text-align: center;
+  font-size: 13.5px;
+}
+.ct-listbox:focus-visible {
+  outline: 2px solid var(--ct-green);
+  outline-offset: 1px;
+}
+.ct-listbox li {
+  padding: 1px 6px;
+  border-radius: 3px;
+  cursor: default;
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.ct-listbox li[aria-selected='true'] {
+  background: var(--tone-focus-soft);
+  color: var(--tone-focus);
+  font-weight: 650;
+}
+.ct-listbox li.fixed {
+  color: var(--text-2);
+}
+.ct-listbox-empty {
+  color: var(--text-3);
+  padding-top: 80px !important;
+  font-size: 12.5px;
+}
+.ct-list-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ct-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.ct-menu-wrap {
+  position: relative;
+}
+.ct-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 0;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-md);
+}
+.ct-menu button {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.ct-menu button:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.ct-inline-pick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: var(--row);
+  font-size: 13px;
+}
+.ct-inline-pick.col {
+  flex-direction: column;
+  align-items: stretch;
+}
+.ct-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 14px;
+  text-transform: capitalize;
+}
+.ct-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+.ct-yt {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+}
+.ct-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ct-setting {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 13px;
+}
+.ct-setting-hint {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* Lockdown levels as Cold Turkey-style option rows. */
+.ct-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ct-level {
+  display: grid;
+  grid-template-columns: auto 90px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: var(--row);
+  border-left: 5px solid var(--row-edge);
+  font-size: 12.5px;
+}
+.ct-level.on {
+  border-left-color: var(--ct-green);
+}
+.ct-level input {
+  accent-color: var(--ct-green);
+}
+.ct-level-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+.ct-level-text {
+  color: var(--text-2);
+}
+.ct-guards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.ct-guards li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ct-guards li.on {
+  color: var(--text);
+}
+.ct-guards li.on svg {
+  color: var(--ct-green);
+}
+.ct-radio-row {
+  display: flex;
+  gap: 18px;
+}
+
+/* ── weekly schedule grid ──────────────────────────────────────────────── */
+
+.ct-sched-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ct-sched-top > :first-child {
+  flex: 1;
+}
+.ct-week {
+  display: grid;
+  grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  user-select: none;
+}
+.ct-week-hours {
+  display: flex;
+  flex-direction: column;
+  padding-top: 21px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.ct-week-hours span {
+  display: block;
+  line-height: 1;
+}
+.ct-week-head {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  height: 18px;
+  margin-bottom: 3px;
+}
+.ct-week-col {
+  position: relative;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 17px, var(--border) 17px 18px),
+    var(--well);
+  cursor: crosshair;
+}
+.ct-slot {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ct-green);
+  color: #04220f;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 3px;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.ct-slot.paused {
+  background: var(--text-3);
+}
+.ct-slot.other {
+  background: var(--border-strong);
+  cursor: default;
+}
+.ct-slot.drafting {
+  background: var(--tone-focus-border);
+  pointer-events: none;
+}
+.ct-once {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ct-once-row {
+  border: 0;
+  border-radius: 4px;
+  background: var(--row);
+  color: var(--text);
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ct-slot-panel,
+.ct-autostart {
+  padding: 12px 14px;
+  border-radius: 5px;
+  background: var(--row);
+}
+
+/* ── older components inside the new frame ─────────────────────────────── */
+
+.card-title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: 21px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.card-title svg {
+  display: none;
+}
+.card-head {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.ct-slot-panel .card,
+.ct-autostart .card,
+.ct-active-breaks .card {
+  box-shadow: none;
+}
+.ct-toast {
+  margin-bottom: 14px;
+}
+
+/* ── narrow windows ────────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  :root {
+    --sidebar-w: 160px;
+  }
+  .sidebar {
+    align-items: stretch;
+    padding: 14px 0 12px;
+  }
+  .nav-item {
+    justify-content: flex-start;
+    padding: 7px 12px 8px 17px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .brand-name,
+  .brand > .brand-words {
+    display: flex;
+  }
+  .brand {
+    justify-content: flex-start;
+    padding: 2px 16px 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sidebar-w: 58px;
+  }
+  .nav-item {
+    justify-content: center;
+    font-size: 0;
+    padding: 9px 0;
+    margin: 0 8px;
+  }
+  .brand-words {
+    display: none !important;
+  }
+  .brand {
+    justify-content: center;
+    padding: 2px 0 16px;
+  }
+  .sidebar-foot {
+    padding: 0 6px;
+  }
+  .ext-btn,
+  .hint-btn {
+    font-size: 0;
+    min-height: 10px;
+    padding: 5px;
+  }
+  .main-scroll {
+    padding: 18px 18px 24px;
+  }
+  .ct-block-links {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ct-block-links > :last-child {
+    justify-self: start;
+    text-align: left;
+  }
+  .ct-focus-row {
+    flex-direction: column;
+  }
+  .ct-focus-row > .ct-panel:first-child {
+    flex: none;
+  }
+  .ct-table-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ct-yt {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .main {
+    padding: 0 8px 8px;
+  }
+  .sidebar-foot {
+    flex-direction: row;
+    padding: 0;
+    margin-left: auto;
+  }
+  .ext-btn,
+  .hint-btn {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+  .nav-group {
+    flex-direction: row;
+  }
+  .topbar {
+    overflow-x: auto;
+  }
+  .ct-title {
+    font-size: 26px;
+  }
+  .ct-entry-row {
+    flex-wrap: wrap;
+  }
+  .ct-week {
+    grid-template-columns: 30px repeat(7, minmax(0, 1fr));
+  }
+  .ct-level {
+    grid-template-columns: auto 1fr;
+  }
+  .ct-level-text {
+    grid-column: 1 / -1;
+  }
+  .ct-guards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The shared Toggle, drawn as Cold Turkey's settings row. */
+.ct-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+.ct-toggle.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.ct-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.ct-toggle-hint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.ct-toggle-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.ct-check-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 40px;
+  height: 18px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  border: 2px solid var(--border-strong);
+  cursor: inherit;
+  transition: background 0.15s;
+}
+.ct-check-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition: left 0.15s;
+}
+.ct-check-switch:checked {
+  background: var(--ct-green);
+  border-color: var(--ct-green);
+}
+.ct-check-switch:checked::after {
+  left: 24px;
+  background: #fff;
+}
+.ct-select,
+select.field {
+  width: auto;
+  max-width: 100%;
+}
+.ct-settings .ct-select {
+  min-width: 160px;
+}
+
+/* Settings sections: no box, just Cold Turkey's big heading and the rows. */
+.ct-page > .card {
+  background: transparent;
+  margin-top: 8px;
+}
+.ct-page > .card > .card-head {
+  padding: 0;
+}
+.ct-page > .card > .card-head .card-title {
+  font-size: 33px;
+}
+.ct-page > .card > .card-body {
+  padding: 6px 0 0;
+}
+
+/* The active sidebar item: one solid green, no gradient. */
+.nav-item[aria-current='page'] {
+  background: var(--tone-focus-bright);
+  color: #04220f;
+  box-shadow: none;
+}
+.nav-item[aria-current='page'] .nav-icon {
+  color: #04220f;
+}

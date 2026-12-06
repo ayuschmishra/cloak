@@ -1,0 +1,89 @@
+{
+  "name": "@cloak/ui",
+  "version": "0.1.0",
+  "description": "Cloak — local-first digital lockdown for Windows",
+  "author": "Ayush",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "test:e2e": "playwright test",
+    "dist:win": "electron-builder --win",
+    "dist:win:dir": "electron-builder --win --dir"
+  },
+  "dependencies": {
+    "@cloak/core": "*",
+    "@cloak/shared": "*"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "34.5.8",
+    "electron-vite": "^5.0.0",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite": "^7.3.6"
+  },
+  "build": {
+    "appId": "dev.cloak.app",
+    "productName": "Cloak",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!**/dist-sea/**",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "resources/install",
+        "to": "install"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "../core/dist-sea/cloak-core.exe",
+        "to": "cloak-core.exe"
+      },
+      {
+        "from": "../core/dist-sea/cloak-recover.exe",
+        "to": "cloak-recover.exe"
+      },
+      {
+        "from": "../watchdog/dist-sea/cloak-watchdog.exe",
+        "to": "cloak-watchdog.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "resources/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": false,
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico",
+      "shortcutName": "Cloak",
+      "include": "resources/installer.nsh"
+    }
+  }
+}
