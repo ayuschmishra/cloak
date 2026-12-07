@@ -1,4 +1,4 @@
-import { useEffect, useState, type JSX, type ReactNode } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 import type { CoreEvent, CoreState, Profile } from '@cloak/shared';
 import { BackToFullGlyph, FocusDial, KeepOnTopGlyph } from './FocusDial.js';
 import { timeOfDay } from '../core/format.js';
@@ -66,14 +66,6 @@ function dotStyle(accent: string | null): { background: string } {
   return { background: accent === null ? 'var(--mine-accent)' : `var(--cat-${accent})` };
 }
 
-function PauseGlyph(): JSX.Element {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="3" y="2" width="3.4" height="12" rx="1" fill="currentColor" />
-      <rect x="9.6" y="2" width="3.4" height="12" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
 function StopGlyph(): JSX.Element {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -93,33 +85,22 @@ function PlayGlyph(): JSX.Element {
 }
 
 /**
- * The dashboard's timer card. The pause button takes a break where the block
- * allows one, the stop button opens the stop-code screen, and play opens Blocks.
- * Every one of those is the same action the rest of the dashboard offers — the
+ * The dashboard's timer card. Stop opens the stop-code screen (or the 48-hour
+ * reset when no code is set) and play opens Blocks. Both is the same action the rest of the dashboard offers — the
  * card adds no new way to end a session.
  */
 export function TimerCard({
   state,
   profiles,
   next,
-  canBreak,
-  onBreak,
   onStop,
   onStart,
-  breaksOpen,
-  children,
 }: {
   state: CoreState;
   profiles: readonly Profile[];
   next: NextBlock | null;
-  canBreak: boolean;
-  onBreak: () => void;
   onStop: () => void;
   onStart: () => void;
-  /** Whether the break panel under the dial is showing. */
-  breaksOpen: boolean;
-  /** The break panel, shown under the buttons when open. */
-  children?: ReactNode;
 }): JSX.Element {
   const v = timerView(state, profiles, next);
   return (
@@ -147,17 +128,6 @@ export function TimerCard({
           <>
             <button
               type="button"
-              className="round-btn main"
-              aria-label="Breaks"
-              aria-expanded={breaksOpen}
-              title={canBreak ? 'Breaks' : 'This block has no breaks'}
-              disabled={!canBreak}
-              onClick={onBreak}
-            >
-              <PauseGlyph />
-            </button>
-            <button
-              type="button"
               className="round-btn"
               aria-label="End early"
               title="End early"
@@ -178,7 +148,6 @@ export function TimerCard({
           </button>
         )}
       </div>
-      {children}
     </section>
   );
 }

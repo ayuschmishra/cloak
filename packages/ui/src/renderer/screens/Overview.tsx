@@ -10,7 +10,6 @@ import type {
 } from '@cloak/shared';
 import { Banner, Segmented } from '../components/primitives.js';
 import { InfoLine, SectionTitle } from '../components/ct.js';
-import { BreakCard } from '../components/BreakCard.js';
 import { DayGrid, buildDayBlocks } from '../components/DayGrid.js';
 import { TimelineChart, WeekChart } from '../components/TimelineChart.js';
 import { Icon } from '../components/Icon.js';
@@ -54,8 +53,6 @@ export function Overview({
   onOpenBlocks,
   onStopCode,
   onMasterReset,
-  onStartBreak,
-  onEndBreak,
 }: {
   state: CoreState;
   stats: WeeklyStats;
@@ -124,10 +121,6 @@ export function Overview({
     snapshot === null
       ? null
       : (profiles.find((p) => p.id === snapshot.profileId)?.accent ?? null);
-  // The pause button opens the break panel; the panel itself says what is earned.
-  const canBreak = locked && snapshot !== null && snapshot.policy.breaks.enabled;
-  const [breaksOpen, setBreaksOpen] = useState(false);
-  const showBreaks = canBreak && (breaksOpen || state.breaks.active);
 
   return (
     <div className="ct-page">
@@ -207,22 +200,9 @@ export function Overview({
           state={state}
           profiles={profiles}
           next={next}
-          canBreak={canBreak}
-          onBreak={() => setBreaksOpen((o) => !o)}
           onStop={state.stopCode.configured ? onStopCode : onMasterReset}
           onStart={onOpenBlocks}
-          breaksOpen={showBreaks}
-        >
-          {showBreaks && (
-            <div className="mine-breaks">
-              <BreakCard
-                breaks={state.breaks}
-                onStart={onStartBreak}
-                onEnd={onEndBreak}
-              />
-            </div>
-          )}
-        </TimerCard>
+        />
       </div>
 
       <section>

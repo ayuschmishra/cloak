@@ -319,11 +319,6 @@ body {
   transform: translate(-66px, 14px);
   align-self: start;
 }
-.mine-breaks {
-  align-self: stretch;
-  margin-top: 4px;
-  text-align: left;
-}
 .mine-timer-head {
   align-self: stretch;
   display: flex;
