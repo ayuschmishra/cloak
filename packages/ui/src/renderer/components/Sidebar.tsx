@@ -29,7 +29,6 @@ const HINT_LABEL: Partial<Record<Hint['id'], string>> = {
 export function Sidebar({
   current,
   onNavigate,
-  locked,
   extension,
   onExtension,
   hints = [],
@@ -47,11 +46,8 @@ export function Sidebar({
   return (
     <nav className="sidebar" aria-label="Main">
       <div className="brand">
-        <img className="brand-mark" src={logoUrl} alt="" width={26} height={26} />
-        <span className="brand-words">
-          <span className="brand-small">{locked ? 'Session locked' : 'Focus'}</span>
-          <span className="brand-name">CLOAK</span>
-        </span>
+        <img className="brand-mark" src={logoUrl} alt="" width={30} height={30} />
+        <span className="brand-name">Cloak</span>
       </div>
 
       <div className="nav-group">

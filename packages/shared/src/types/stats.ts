@@ -304,6 +304,11 @@ export interface DayTotal {
   readonly dayStartWallClock: number;
   readonly focusedMs: number;
   readonly sessions: number;
+  /** That day's focused time split by profile, most focused first. */
+  readonly byProfile: readonly {
+    readonly profileName: string;
+    readonly focusedMs: number;
+  }[];
 }
 
 /** One profile's share of a range. */
@@ -350,13 +355,23 @@ export function aggregateRange(
   fromWallClock: number,
   untilWallClock: number,
 ): RangeTotals {
-  const days: { dayStartWallClock: number; focusedMs: number; sessions: number }[] = [];
+  const days: {
+    dayStartWallClock: number;
+    focusedMs: number;
+    sessions: number;
+    split: Map<string, number>;
+  }[] = [];
   const indexOfDate = new Map<string, number>();
   const cursor = new Date(fromWallClock);
   cursor.setHours(0, 0, 0, 0);
   while (cursor.getTime() < untilWallClock && days.length < MAX_RANGE_DAYS) {
     indexOfDate.set(localStampOf(cursor.getTime()).date, days.length);
-    days.push({ dayStartWallClock: cursor.getTime(), focusedMs: 0, sessions: 0 });
+    days.push({
+      dayStartWallClock: cursor.getTime(),
+      focusedMs: 0,
+      sessions: 0,
+      split: new Map(),
+    });
     cursor.setDate(cursor.getDate() + 1);
     cursor.setHours(0, 0, 0, 0);
   }
@@ -383,6 +398,7 @@ export function aggregateRange(
     if (bucket !== undefined) {
       bucket.focusedMs += focused;
       bucket.sessions++;
+      bucket.split.set(e.profileName, (bucket.split.get(e.profileName) ?? 0) + focused);
     }
 
     const p = profiles.get(e.profileName) ?? { focusedMs: 0, sessions: 0 };
@@ -415,7 +431,23 @@ export function aggregateRange(
     endedEarly,
     emergencyUnlocks,
     blockedAttempts,
-    byDay: Object.freeze(days.map((d) => Object.freeze({ ...d }))),
+    byDay: Object.freeze(
+      days.map((d) =>
+        Object.freeze({
+          dayStartWallClock: d.dayStartWallClock,
+          focusedMs: d.focusedMs,
+          sessions: d.sessions,
+          byProfile: Object.freeze(
+            [...d.split.entries()]
+              .map(([profileName, ms]) => Object.freeze({ profileName, focusedMs: ms }))
+              .sort(
+                (a, b) =>
+                  b.focusedMs - a.focusedMs || a.profileName.localeCompare(b.profileName),
+              ),
+          ),
+        }),
+      ),
+    ),
     byProfile: Object.freeze(byProfile),
   };
 }

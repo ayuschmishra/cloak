@@ -73,10 +73,10 @@ html:root[data-theme] {
   --mine-cat: #ead9bf;
 
   /* block colours */
-  --block-study: #ffffeb;
+  --block-study: #f2f2bf;
   --block-deep: #d65c5c;
   --block-coding: #3b69a9;
-  --block-light: #7a95d9;
+  --block-light: #7ad984;
 
   /* surfaces */
   --surface: var(--mine-bg);
@@ -116,11 +116,13 @@ html:root[data-theme] {
   --tone-danger: #e06b6b;
   --tone-danger-soft: #2b1414;
 
+  /* Block colours ride on the identity palette the sample blocks use:
+     Study = green, Deep Work = violet, Coding = blue, Light Focus = amber. */
+  --cat-green: var(--block-study);
+  --cat-violet: var(--block-deep);
   --cat-blue: var(--block-coding);
-  --cat-green: var(--mine-accent);
-  --cat-amber: #d6a85c;
-  --cat-orange: var(--block-deep);
-  --cat-violet: var(--block-light);
+  --cat-amber: var(--block-light);
+  --cat-orange: #d6a85c;
 
   --brand-grad-from: var(--mine-accent);
   --brand-grad-to: #8fc37f;
@@ -159,8 +161,8 @@ body {
 }
 
 /* Headings: the serif, at a calm weight, no condensed caps. */
+.card-title,
 .ct-title,
-.brand-name,
 .ct-page h1,
 .ct-page h2 {
   font-family: var(--font-head);
@@ -471,4 +473,64 @@ body.mini-body {
   .mascot-eyes {
     transition: none;
   }
+}
+
+/* ── statistics: stacked, colour-per-block bars ──────────────────────────── */
+/* From the board: 33px wide, 36px apart, 3px top rounding, flat bottom,
+   1px gaps between blocks, 1px inner rounding. */
+.week-bars.stacked {
+  justify-content: center;
+  gap: 36px;
+}
+.week-bars.stacked .week-bar {
+  flex: 0 0 33px;
+}
+.week-bars.stacked .week-bar-track {
+  background: none;
+  border-radius: 0;
+  justify-content: center;
+}
+.week-bar-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+}
+.week-bar-seg {
+  flex: none;
+  box-sizing: content-box;
+  border-radius: 1px;
+  background-clip: padding-box !important;
+}
+/* The gap is a transparent border, so every gap rounds to the same pixels. */
+.week-bar-seg + .week-bar-seg {
+  border-bottom: 1px solid transparent;
+}
+.week-bars.stacked.dense {
+  gap: 6px;
+}
+.week-bars.stacked.dense .week-bar {
+  flex: 0 0 14px;
+}
+
+/* ── brand: the logo and the word, in the heading serif ──────────────────── */
+.brand {
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+}
+.brand .brand-name {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+}
+.week-bars.stacked .week-bar-value {
+  white-space: nowrap;
 }
