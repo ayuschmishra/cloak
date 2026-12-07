@@ -44,7 +44,11 @@ export interface FocusData {
   readonly goalHours: number;
   readonly showTime: boolean;
   readonly tasks: readonly FocusTask[];
+  /** Which music service the music card opens. */
+  readonly music: MusicService;
 }
+
+export type MusicService = 'spotify' | 'youtube-music';
 
 const KEY = 'cloak.focus';
 const CHANGED = 'cloak-focus';
@@ -66,6 +70,7 @@ const DEFAULTS: FocusData = {
   goalHours: 1,
   showTime: true,
   tasks: [],
+  music: 'spotify',
 };
 
 export function dateKey(wall: number): string {
@@ -88,6 +93,7 @@ export function loadFocus(): FocusData {
       goalHours?: number;
       showTime?: boolean;
       tasks?: unknown[];
+      music?: string;
     };
     const t: Partial<TimerState> = v.timer ?? {};
     const durationMs = num(t.durationMs, DEFAULTS.timer.durationMs);
@@ -103,6 +109,7 @@ export function loadFocus(): FocusData {
       daily: typeof v.daily === 'object' && v.daily !== null ? v.daily : {},
       goalHours: Math.min(12, Math.max(1, Math.round(num(v.goalHours, 1)))),
       showTime: v.showTime !== false,
+      music: v.music === 'youtube-music' ? 'youtube-music' : 'spotify',
       tasks: Array.isArray(v.tasks)
         ? v.tasks.filter((x): x is FocusTask => {
             const o = x as Partial<FocusTask> | null;
@@ -172,6 +179,7 @@ export interface Focus {
   setMinutes(minutes: number): void;
   setGoalHours(hours: number): void;
   setShowTime(on: boolean): void;
+  setMusic(service: MusicService): void;
   addTask(text: string): void;
   toggleTask(id: string): void;
   removeTask(id: string): void;
@@ -262,6 +270,9 @@ export function useFocus(): Focus {
   const setShowTime = useCallback((on: boolean) => {
     update((d) => ({ ...d, showTime: on }));
   }, []);
+  const setMusic = useCallback((service: MusicService) => {
+    update((d) => ({ ...d, music: service }));
+  }, []);
   const addTask = useCallback((text: string) => {
     const clean = text.trim().slice(0, 200);
     if (clean === '') return;
@@ -315,6 +326,7 @@ export function useFocus(): Focus {
     setMinutes,
     setGoalHours,
     setShowTime,
+    setMusic,
     addTask,
     toggleTask,
     removeTask,

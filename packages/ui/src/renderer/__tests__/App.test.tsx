@@ -1873,7 +1873,7 @@ describe('focus session', () => {
     expect(core.state().sessionState).not.toBe('locked');
   });
 
-  it('hides the time behind the mascot from the menu', async () => {
+  it('hides the time behind the plant from the menu', async () => {
     const { user } = await open();
     await user.click(screen.getByRole('button', { name: /Start focus session/ }));
     expect(screen.getByText('min')).toBeInTheDocument();
@@ -1910,6 +1910,22 @@ describe('focus session', () => {
     await user.click(within(card).getByRole('button', { name: 'Edit daily goal' }));
     await user.selectOptions(within(card).getByRole('combobox'), '3');
     expect(within(card).getByText('hours')).toBeInTheDocument();
+  });
+
+  it('opens the chosen music service outside Cloak', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    const { user } = await open();
+    const card = screen.getByRole('region', { name: 'Music' });
+    await user.click(within(card).getByRole('button', { name: 'Open Spotify' }));
+    expect(opened).toHaveBeenLastCalledWith('spotify:', '_blank', 'noopener');
+    await user.click(within(card).getByRole('radio', { name: 'YouTube Music' }));
+    await user.click(within(card).getByRole('button', { name: 'Open YouTube Music' }));
+    expect(opened).toHaveBeenLastCalledWith(
+      'https://music.youtube.com/',
+      '_blank',
+      'noopener',
+    );
+    opened.mockRestore();
   });
 
   it('adds, ticks off and removes tasks', async () => {

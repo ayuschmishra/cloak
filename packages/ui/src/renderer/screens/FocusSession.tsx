@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import { BackToFullGlyph, KeepOnTopGlyph, dialReading } from '../components/FocusDial.js';
-import { MascotMark } from '../components/Mascot.js';
 import { timerWindow } from '../core/timer-window.js';
-import { MAX_MINUTES, MIN_MINUTES, useFocus, type Focus } from '../core/focus.js';
+import {
+  MAX_MINUTES,
+  MIN_MINUTES,
+  useFocus,
+  type Focus,
+  type MusicService,
+} from '../core/focus.js';
 
 /* ── glyphs ──────────────────────────────────────────────────────────────── */
 
@@ -93,6 +98,86 @@ function ChevronGlyph({ up }: { up: boolean }): JSX.Element {
   );
 }
 
+/**
+ * A potted plant for the dial when the time is hidden — the Clock app's idea,
+ * drawn for Cloak: six leaves on a stem in a round bowl.
+ */
+function PlantMark({ size }: { size: number }): JSX.Element {
+  const leaves: readonly [number, number, number][] = [
+    [33, 30, -8],
+    [55, 24, 6],
+    [24, 47, -4],
+    [62, 44, 8],
+    [30, 63, -6],
+    [56, 61, 4],
+  ];
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 96 112"
+      aria-hidden="true"
+      className="plant-mark"
+    >
+      <defs>
+        <linearGradient id="plant-leaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7be3b0" />
+          <stop offset="1" stopColor="#1fb57d" />
+        </linearGradient>
+        <linearGradient id="plant-pot" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7d93f0" />
+          <stop offset="1" stopColor="#4d63c9" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M47 80 C46 64 47 46 49 22"
+        fill="none"
+        stroke="#1c8a62"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M48 52 L33 63 M48 40 L60 44 M48 46 L26 47 M49 30 L57 25 M48 34 L36 30"
+        stroke="#1c8a62"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {leaves.map(([x, y, r]) => (
+        <rect
+          key={`${String(x)}-${String(y)}`}
+          x={x - 9}
+          y={y - 8}
+          width="18"
+          height="16"
+          rx="5"
+          fill="url(#plant-leaf)"
+          transform={`rotate(${String(r)} ${String(x)} ${String(y)})`}
+        />
+      ))}
+      <path d="M22 78 H74 A26 24 0 0 1 22 78 Z" fill="url(#plant-pot)" />
+      <rect x="18" y="74" width="60" height="7" rx="3.5" fill="#94a6f5" />
+      <ellipse cx="48" cy="77.5" rx="24" ry="2.2" fill="#6b3f2a" opacity="0.85" />
+    </svg>
+  );
+}
+
+function NoteGlyph(): JSX.Element {
+  return (
+    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M6 12.2V3.6l7-1.4v8.2"
+        fill="none"
+        stroke="var(--mine-accent)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="4.4" cy="12.3" rx="1.9" ry="1.5" fill="var(--mine-accent)" />
+      <ellipse cx="11.4" cy="10.6" rx="1.9" ry="1.5" fill="var(--mine-accent)" />
+    </svg>
+  );
+}
+
 /* ── pieces ──────────────────────────────────────────────────────────────── */
 
 /** A small menu that closes on Escape or a click outside it. */
@@ -178,7 +263,7 @@ function Dial({ f, size }: { f: Focus; size: 'big' | 'mini' }): JSX.Element {
             <span className="fs-unit">{unit}</span>
           </span>
         ) : (
-          <MascotMark size={size === 'big' ? 104 : 48} />
+          <PlantMark size={size === 'big' ? 150 : 60} />
         )}
       </div>
     </div>
@@ -545,9 +630,86 @@ function Tasks({ f }: { f: Focus }): JSX.Element {
   );
 }
 
+const MUSIC: Record<
+  MusicService,
+  { name: string; blurb: string; app: { label: string; url: string } | null; web: string }
+> = {
+  spotify: {
+    name: 'Spotify',
+    blurb: 'Play your focus playlists and podcasts while the timer runs.',
+    app: { label: 'Open Spotify', url: 'spotify:' },
+    web: 'https://open.spotify.com/',
+  },
+  'youtube-music': {
+    name: 'YouTube Music',
+    blurb: 'Play your focus mixes from YouTube Music while the timer runs.',
+    app: null,
+    web: 'https://music.youtube.com/',
+  },
+};
+
+/** Opens a link outside Cloak: the app shell hands window.open to the system. */
+function openOutside(url: string): void {
+  window.open(url, '_blank', 'noopener');
+}
+
+/**
+ * The music card. Cloak doesn't play anything itself — it opens the service you
+ * pick, in its app or your browser. If a block is running and that site is on
+ * its list, the block still wins.
+ */
+function Music({ f }: { f: Focus }): JSX.Element {
+  const service = f.data.music;
+  const m = MUSIC[service];
+  return (
+    <section className="fs-card fs-music" aria-label="Music">
+      <header className="fs-card-head">
+        <h2 className="fs-tasks-title">
+          <NoteGlyph /> {m.name}
+        </h2>
+        <div className="fs-seg" role="radiogroup" aria-label="Music service">
+          {(Object.keys(MUSIC) as MusicService[]).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={k === service}
+              className={k === service ? 'on' : ''}
+              onClick={() => f.setMusic(k)}
+            >
+              {MUSIC[k].name}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className="fs-music-body">
+        <p>{m.blurb}</p>
+        <div className="fs-music-actions">
+          {m.app !== null && (
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => openOutside(m.app?.url ?? m.web)}
+            >
+              {m.app.label}
+            </button>
+          )}
+          <button
+            type="button"
+            className={m.app === null ? 'btn primary' : 'btn'}
+            onClick={() => openOutside(m.web)}
+          >
+            {m.app === null ? `Open ${m.name}` : 'Open in browser'}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * The Focus session tab: the Windows Clock "Focus sessions" page — the timer,
- * daily progress with a goal and streak, and a task list. Nothing here starts a
+ * daily progress with a goal and streak, a task list and a music shortcut. Nothing here starts a
  * Cloak block or locks anything.
  */
 export function FocusSession(): JSX.Element {
@@ -560,6 +722,7 @@ export function FocusSession(): JSX.Element {
       </div>
       <div className="fs-col">
         <DailyProgress f={f} />
+        <Music f={f} />
       </div>
     </div>
   );

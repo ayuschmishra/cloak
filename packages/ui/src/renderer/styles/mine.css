@@ -652,7 +652,7 @@ body.mini-body {
   width: 82px;
   height: 82px;
 }
-.fs-dial svg {
+.fs-dial > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -978,4 +978,48 @@ body.mini-body {
   .fs-page {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* music card */
+.fs-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--mine-bg);
+  border: 1px solid var(--mine-track);
+}
+.fs-seg button {
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.fs-seg button.on {
+  background: var(--mine-track);
+  color: var(--text);
+}
+.fs-music-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 34px 20px 26px;
+}
+.fs-music-body p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.fs-music-actions {
+  display: flex;
+  gap: 8px;
+}
+.plant-mark {
+  display: block;
 }
