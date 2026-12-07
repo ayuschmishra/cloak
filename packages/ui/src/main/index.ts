@@ -11,6 +11,7 @@ import {
   app,
   ipcMain,
   nativeImage,
+  screen,
   shell,
 } from 'electron';
 import type {
@@ -83,14 +84,17 @@ function appIcon(): Electron.NativeImage {
  */
 function isElevated(): boolean {
   // `net session` succeeds only from an elevated token.
-  return spawnSync('net', ['session'], { stdio: 'ignore', windowsHide: true }).status === 0;
+  return (
+    spawnSync('net', ['session'], { stdio: 'ignore', windowsHide: true }).status === 0
+  );
 }
 
 const relaunchingElevated = !isDev && process.platform === 'win32' && !isElevated();
 if (relaunchingElevated) {
   const quote = (v: string): string => `'${v.replace(/'/g, "''")}'`;
   const forwarded = process.argv.slice(1);
-  const argList = forwarded.length > 0 ? ` -ArgumentList ${forwarded.map(quote).join(',')}` : '';
+  const argList =
+    forwarded.length > 0 ? ` -ArgumentList ${forwarded.map(quote).join(',')}` : '';
   spawn(
     'powershell.exe',
     [
@@ -140,7 +144,7 @@ function createWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: '#f4f6f8',
+    backgroundColor: '#0a0a0a',
     title: 'Cloak',
     icon: appIcon(),
     webPreferences: {
@@ -185,6 +189,72 @@ function createWindow(): BrowserWindow {
 }
 
 let isQuitting = false;
+
+/**
+ * The keep-on-top timer (Windows Clock's compact view).
+ *
+ * A small frameless window that floats above everything in the top-right corner
+ * of the screen the main window is on. It loads the same renderer with `#mini`,
+ * so it gets the same `cloak:event` broadcast and shows the same countdown. It
+ * moves like any window by its title strip and holds no power of its own.
+ */
+let miniWindow: BrowserWindow | null = null;
+
+function openMiniTimer(): void {
+  if (miniWindow !== null && !miniWindow.isDestroyed()) {
+    miniWindow.show();
+    miniWindow.focus();
+    return;
+  }
+  const W = 220;
+  const H = 196;
+  const anchor =
+    window !== null && !window.isDestroyed() ? window.getBounds() : undefined;
+  const display =
+    anchor !== undefined ? screen.getDisplayMatching(anchor) : screen.getPrimaryDisplay();
+  const area = display.workArea;
+  const win = new BrowserWindow({
+    width: W,
+    height: H,
+    x: area.x + area.width - W - 16,
+    y: area.y + 16,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    fullscreenable: false,
+    alwaysOnTop: true,
+    skipTaskbar: false,
+    show: false,
+    backgroundColor: '#071a17',
+    title: 'Focus session',
+    icon: appIcon(),
+    webPreferences: {
+      preload: join(import.meta.dirname, '../preload/index.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  win.setAlwaysOnTop(true, 'floating');
+  win.once('ready-to-show', () => win.show());
+  win.on('closed', () => {
+    if (miniWindow === win) miniWindow = null;
+  });
+  if (isDev && process.env['ELECTRON_RENDERER_URL'] !== undefined) {
+    void win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}#mini`);
+  } else {
+    void win.loadFile(join(import.meta.dirname, '../renderer/index.html'), {
+      hash: 'mini',
+    });
+  }
+  miniWindow = win;
+}
+
+function closeMiniTimer(): void {
+  if (miniWindow !== null && !miniWindow.isDestroyed()) miniWindow.close();
+  miniWindow = null;
+}
 
 /**
  * The tray quick-start (blueprint §23).
@@ -582,6 +652,18 @@ app.whenReady().then(
       state: connection,
       detail: link?.detail ?? null,
     }));
+
+    ipcMain.handle('cloak:timer:keep-on-top', () => {
+      openMiniTimer();
+    });
+    ipcMain.handle('cloak:timer:back', () => {
+      closeMiniTimer();
+      window?.show();
+      window?.focus();
+    });
+    ipcMain.handle('cloak:timer:close', () => {
+      closeMiniTimer();
+    });
 
     ipcMain.handle('cloak:shell:get', () => shellState());
     ipcMain.handle('cloak:shell:set', (_e, patch: AppSettingsPatch) =>

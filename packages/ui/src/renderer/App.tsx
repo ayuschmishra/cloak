@@ -11,6 +11,7 @@ import type {
 } from '@cloak/shared';
 import { DEFAULT_LOCK } from '@cloak/shared';
 import { Sidebar, type ScreenId } from './components/Sidebar.js';
+import { FocusSession } from './screens/FocusSession.js';
 import { Icon, type IconName } from './components/Icon.js';
 import { Card } from './components/primitives.js';
 import { Overview } from './screens/Overview.js';
@@ -728,9 +729,11 @@ export function App({
       ? [{ value: 'dashboard', label: 'Dashboard', icon: 'gauge' }]
       : screen === 'blocks'
         ? [{ value: 'blocks', label: 'Website & App Blocks', icon: 'shield' }]
-        : screen === 'stats'
-          ? STATS_TABS
-          : SETTINGS_TABS;
+        : screen === 'focus'
+          ? [{ value: 'focus', label: 'Focus session', icon: 'clock' }]
+          : screen === 'stats'
+            ? STATS_TABS
+            : SETTINGS_TABS;
   const activeTab =
     screen === 'stats' ? statsTab : screen === 'settings' ? settingsTab : screen;
   const pickTab = (v: string): void => {
@@ -848,6 +851,8 @@ export function App({
               }}
             />
           )}
+
+          {screen === 'focus' && <FocusSession />}
 
           {screen === 'stats' && (
             <Stats

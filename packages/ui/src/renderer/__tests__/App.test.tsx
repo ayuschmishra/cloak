@@ -116,14 +116,20 @@ describe('shell', () => {
     expect(screen.getByRole('heading', { name: /Focused today/i })).toBeInTheDocument();
   });
 
-  it('has exactly four tabs in the sidebar', async () => {
+  it('has exactly five tabs in the sidebar', async () => {
     await renderApp();
     const sidebar = screen.getByRole('navigation', { name: 'Main' });
     const tabs = within(sidebar)
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label'))
       .filter((n) => n !== null);
-    expect(tabs).toEqual(['Dashboard', 'Blocks', 'Statistics', 'Settings']);
+    expect(tabs).toEqual([
+      'Dashboard',
+      'Blocks',
+      'Focus session',
+      'Statistics',
+      'Settings',
+    ]);
   });
 
   it('shows today from the history, not invented numbers', async () => {
@@ -798,9 +804,11 @@ describe('the 48-hour reset', () => {
 
   it('says what it costs before it is started, including the offline cap', async () => {
     const { dialog } = await openReset();
-    expect(within(dialog).getByText(/takes/)).toHaveTextContent('48 hours');
+    expect(within(dialog).getByText(/No code needed/)).toHaveTextContent('48 hours');
     expect(
-      within(dialog).getByText(/while your computer is off, up to 24 hours/i),
+      within(dialog).getByText(
+        /Up to 24 of the hours can pass while your computer is off/i,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -996,85 +1004,6 @@ describe('honesty about what Cloak does', () => {
     expect(within(dialog).getByText('Blocked apps are closed').closest('li')).toHaveClass(
       'on',
     );
-  });
-});
-
-describe('breaks', () => {
-  const slider = (): HTMLInputElement =>
-    screen.getByLabelText<HTMLInputElement>('Break length in minutes');
-  const drag = (minutes: number): void => {
-    fireEvent.change(slider(), { target: { value: String(minutes) } });
-  };
-
-  it('offers a break on the dashboard, and says what it does', async () => {
-    await renderApp({ startLocked: true });
-    expect(screen.getByText('Break timer')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Take a .* break/ })).toBeEnabled();
-    expect(screen.getByText(/Nothing is unblocked/)).toBeInTheDocument();
-  });
-
-  it('lets any whole number of minutes be chosen, not just the presets', async () => {
-    const { user } = await renderApp({ startLocked: true });
-    drag(11);
-    expect(screen.getByText('11 min')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Take a 11 minute break/ }));
-    await screen.findByText('on a break');
-    expect(screen.getByText('11:00')).toBeInTheDocument();
-  });
-
-  it('runs the slider to the full 45 minutes even before they are earned', async () => {
-    await renderApp({ startLocked: true });
-    expect(slider().max).toBe('45');
-    drag(45);
-    expect(screen.getByRole('button', { name: /Only 14m earned/ })).toBeDisabled();
-    drag(14);
-    expect(screen.getByRole('button', { name: /Take a 14 minute break/ })).toBeEnabled();
-  });
-
-  it('disables a preset that costs more than has been earned', async () => {
-    await renderApp({ startLocked: true });
-    expect(screen.getByRole('button', { name: '10m' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: '30m' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: '45m' })).toBeDisabled();
-  });
-
-  it('refuses one before any has been earned, and explains why', async () => {
-    const { user } = await renderApp();
-    await startBlock(user, 'Study', '45 min');
-    expect(screen.getByRole('button', { name: /earned/ })).toBeDisabled();
-    expect(screen.getByText(/break time is earned as you work/i)).toBeInTheDocument();
-  });
-
-  it('holds the countdown still while the break runs', async () => {
-    const { core, user } = await renderApp({ startLocked: true });
-    const clocks = (): string[] =>
-      screen.getAllByText(/^\d\d:\d\d:\d\d$/).map((n) => n.textContent ?? '');
-    const before = clocks();
-    await user.click(screen.getByRole('button', { name: /Take a .* break/ }));
-    await screen.findByText('on a break');
-    core.advance(4 * 60_000);
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Back to work/ })).toBeInTheDocument(),
-    );
-    expect(clocks()).toEqual(before);
-  });
-
-  it('goes back to work on demand, and counts the break against the ratio', async () => {
-    const { core, user } = await renderApp({ startLocked: true });
-    await user.click(screen.getByRole('button', { name: /Take a .* break/ }));
-    core.advance(3 * 60_000);
-    await user.click(await screen.findByRole('button', { name: /Back to work/ }));
-    await screen.findByText(/1 break taken/);
-    expect(screen.getByText('3m / 1h 10m')).toBeInTheDocument();
-  });
-
-  it('shows the later end time once break time has been spent', async () => {
-    const { core, user } = await renderApp({ startLocked: true });
-    drag(5);
-    await user.click(screen.getByRole('button', { name: /Take a 5 minute break/ }));
-    core.advance(5 * 60_000);
-    await user.click(await screen.findByRole('button', { name: /Back to work/ }));
-    expect(await screen.findByText(/\+5m of breaks/)).toBeInTheDocument();
   });
 });
 
@@ -1896,5 +1825,118 @@ describe('the YouTube filter while a block runs', () => {
     act(() => core.setFilterRunning(false));
     expect(await screen.findByText(/blocked entirely/)).toBeInTheDocument();
     expect(screen.getByText(/Turning the Cloak extension back on/)).toBeInTheDocument();
+  });
+});
+
+describe('focus session', () => {
+  const open = async (): Promise<Awaited<ReturnType<typeof renderApp>>> => {
+    window.localStorage.removeItem('cloak.focus');
+    const r = await renderApp();
+    await r.user.click(screen.getByRole('button', { name: 'Focus session' }));
+    return r;
+  };
+  afterEach(() => {
+    window.localStorage.removeItem('cloak.focus');
+  });
+
+  it('starts at "Get ready to focus" with a 30 minute length', async () => {
+    await open();
+    expect(screen.getByText('Get ready to focus')).toBeInTheDocument();
+    expect(screen.getByLabelText<HTMLInputElement>('Minutes').value).toBe('30');
+  });
+
+  it('steps the length with the arrows and keeps it in range', async () => {
+    const { user } = await open();
+    await user.click(screen.getByRole('button', { name: 'More minutes' }));
+    expect(screen.getByLabelText<HTMLInputElement>('Minutes').value).toBe('45');
+    for (let i = 0; i < 10; i++) {
+      await user.click(screen.getByRole('button', { name: 'Fewer minutes' }));
+    }
+    expect(screen.getByLabelText<HTMLInputElement>('Minutes').value).toBe('5');
+    expect(screen.getByRole('button', { name: 'Fewer minutes' })).toBeDisabled();
+  });
+
+  it('runs, pauses, resumes and resets, and never locks anything', async () => {
+    const { core, user } = await open();
+    await user.click(screen.getByRole('button', { name: /Start focus session/ }));
+    expect(screen.getByRole('img', { name: /30 min left/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(core.state().sessionState).not.toBe('locked');
+
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByText('Paused')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByText('Get ready to focus')).toBeInTheDocument();
+    expect(core.state().sessionState).not.toBe('locked');
+  });
+
+  it('hides the time behind the plant from the menu', async () => {
+    const { user } = await open();
+    await user.click(screen.getByRole('button', { name: /Start focus session/ }));
+    expect(screen.getByText('min')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'More options' }));
+    const box = screen.getByRole('checkbox', { name: 'Show time remaining' });
+    expect(box).toBeChecked();
+    await user.click(box);
+    expect(screen.queryByText('min')).not.toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem('cloak.focus') ?? '{}')).toMatchObject({
+      showTime: false,
+    });
+  });
+
+  it('shows yesterday, the goal, the streak and today from what was focused', async () => {
+    const day = (offset: number): string => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      const p = (n: number): string => String(n).padStart(2, '0');
+      return `${String(d.getFullYear())}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    };
+    window.localStorage.setItem(
+      'cloak.focus',
+      JSON.stringify({
+        goalHours: 1,
+        daily: { [day(-1)]: 3_600_000, [day(-2)]: 4_000_000, [day(0)]: 24 * 60_000 },
+      }),
+    );
+    const { user } = await renderApp();
+    await user.click(screen.getByRole('button', { name: 'Focus session' }));
+    const card = screen.getByRole('region', { name: 'Daily progress' });
+    expect(within(card).getByText('Completed: 24 minutes')).toBeInTheDocument();
+    expect(within(card).getByText('60')).toBeInTheDocument(); // yesterday
+    expect(within(card).getByText('2')).toBeInTheDocument(); // streak
+    await user.click(within(card).getByRole('button', { name: 'Edit daily goal' }));
+    await user.selectOptions(within(card).getByRole('combobox'), '3');
+    expect(within(card).getByText('hours')).toBeInTheDocument();
+  });
+
+  it('opens the chosen music service outside Cloak', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    const { user } = await open();
+    const card = screen.getByRole('region', { name: 'Music' });
+    await user.click(within(card).getByRole('button', { name: 'Open Spotify' }));
+    expect(opened).toHaveBeenLastCalledWith('spotify:', '_blank', 'noopener');
+    await user.click(within(card).getByRole('radio', { name: 'YouTube Music' }));
+    await user.click(within(card).getByRole('button', { name: 'Open YouTube Music' }));
+    expect(opened).toHaveBeenLastCalledWith(
+      'https://music.youtube.com/',
+      '_blank',
+      'noopener',
+    );
+    opened.mockRestore();
+  });
+
+  it('adds, ticks off and removes tasks', async () => {
+    const { user } = await open();
+    expect(screen.getByText('Stay on track')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /Add a task/ })[0]!);
+    await user.type(screen.getByLabelText('New task'), 'Read chapter 4{Enter}');
+    const task = screen.getByRole('checkbox', { name: 'Read chapter 4' });
+    await user.click(task);
+    expect(task).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Delete Read chapter 4' }));
+    expect(screen.getByText('Stay on track')).toBeInTheDocument();
   });
 });

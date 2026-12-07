@@ -3,11 +3,12 @@ import { Icon, type IconName } from './Icon.js';
 import type { ExtensionStatus, Hint } from '../core/hints.js';
 import logoUrl from '../assets/logo-small.png';
 
-export type ScreenId = 'dashboard' | 'blocks' | 'stats' | 'settings';
+export type ScreenId = 'dashboard' | 'blocks' | 'focus' | 'stats' | 'settings';
 
 const NAV: readonly { id: ScreenId; label: string; icon: IconName }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'gauge' },
   { id: 'blocks', label: 'Blocks', icon: 'shield' },
+  { id: 'focus', label: 'Focus session', icon: 'clock' },
   { id: 'stats', label: 'Statistics', icon: 'pie' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
@@ -29,7 +30,6 @@ const HINT_LABEL: Partial<Record<Hint['id'], string>> = {
 export function Sidebar({
   current,
   onNavigate,
-  locked,
   extension,
   onExtension,
   hints = [],
@@ -47,11 +47,8 @@ export function Sidebar({
   return (
     <nav className="sidebar" aria-label="Main">
       <div className="brand">
-        <img className="brand-mark" src={logoUrl} alt="" width={26} height={26} />
-        <span className="brand-words">
-          <span className="brand-small">{locked ? 'Session locked' : 'Focus'}</span>
-          <span className="brand-name">CLOAK</span>
-        </span>
+        <img className="brand-mark" src={logoUrl} alt="" width={30} height={30} />
+        <span className="brand-name">Cloak</span>
       </div>
 
       <div className="nav-group">

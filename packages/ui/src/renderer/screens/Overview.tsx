@@ -10,10 +10,10 @@ import type {
 } from '@cloak/shared';
 import { Banner, Segmented } from '../components/primitives.js';
 import { InfoLine, SectionTitle } from '../components/ct.js';
-import { BreakCard } from '../components/BreakCard.js';
 import { DayGrid, buildDayBlocks } from '../components/DayGrid.js';
 import { TimelineChart, WeekChart } from '../components/TimelineChart.js';
 import { Icon } from '../components/Icon.js';
+import { Mascot } from '../components/Mascot.js';
 import {
   clockDuration,
   humanDuration,
@@ -52,8 +52,6 @@ export function Overview({
   onOpenBlocks,
   onStopCode,
   onMasterReset,
-  onStartBreak,
-  onEndBreak,
 }: {
   state: CoreState;
   stats: WeeklyStats;
@@ -108,6 +106,19 @@ export function Overview({
 
   const { snapshot, progress } = state;
 
+  const nextUp = today.upcoming.find((u) => u.startMinute > today.nowMinute) ?? null;
+  const next: { name: string; startLabel: string } | null =
+    nextUp === null
+      ? null
+      : {
+          name: nameOf(nextUp.rule.profileId),
+          startLabel: minuteOfDayLabel(nextUp.startMinute),
+        };
+  const runningAccent =
+    snapshot === null
+      ? null
+      : (profiles.find((p) => p.id === snapshot.profileId)?.accent ?? null);
+
   return (
     <div className="ct-page">
       {state.protection !== 'healthy' && (
@@ -147,6 +158,42 @@ export function Overview({
           )}
         </div>
       ))}
+
+      <div className="mine-hero">
+        <div className="mine-hello">
+          <Mascot />
+          <div className="mine-hello-text">
+            {locked && snapshot !== null ? (
+              <>
+                <h2>Locked in</h2>
+                <p>
+                  <span
+                    className="mine-dot"
+                    style={{
+                      background:
+                        runningAccent === null
+                          ? 'var(--mine-accent)'
+                          : `var(--cat-${runningAccent})`,
+                    }}
+                  />
+                  {snapshot.profileName} until{' '}
+                  {timeOfDay(snapshot.plannedEndWallClock + state.breaks.usedMs)}.{' '}
+                  {state.blockedAttempts} blocked.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>All clear</h2>
+                <p>
+                  {next === null
+                    ? 'Nothing scheduled today.'
+                    : `${next.name} starts at ${next.startLabel}.`}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
 
       <section>
         <SectionTitle>Active blocks</SectionTitle>
@@ -212,15 +259,6 @@ export function Overview({
               {!state.stopCode.configured &&
                 ' No stop code is set, so the 48-hour reset is its only exit.'}
             </p>
-            {snapshot.policy.breaks.enabled && (
-              <div className="ct-active-breaks">
-                <BreakCard
-                  breaks={state.breaks}
-                  onStart={onStartBreak}
-                  onEnd={onEndBreak}
-                />
-              </div>
-            )}
           </>
         ) : (
           <InfoLine>

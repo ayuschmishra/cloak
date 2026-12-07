@@ -57,6 +57,19 @@ const api = {
    * business, held by the main process, and never reach the service. Nothing
    * here can change what is blocked.
    */
+  /**
+   * The keep-on-top timer: a small always-on-top window in the top-right corner
+   * of the screen. Window management only — it shows the same state the main
+   * window does and cannot change a session.
+   */
+  timer: {
+    keepOnTop: (): Promise<void> =>
+      ipcRenderer.invoke('cloak:timer:keep-on-top') as Promise<void>,
+    backToFull: (): Promise<void> =>
+      ipcRenderer.invoke('cloak:timer:back') as Promise<void>,
+    close: (): Promise<void> => ipcRenderer.invoke('cloak:timer:close') as Promise<void>,
+  },
+
   shell: {
     get: (): Promise<ShellState> =>
       ipcRenderer.invoke('cloak:shell:get') as Promise<ShellState>,

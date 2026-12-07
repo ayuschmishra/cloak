@@ -382,7 +382,7 @@ function RangeView({
           {totals.focusedMs === 0 ? (
             <Empty>Nothing recorded in this range yet.</Empty>
           ) : (
-            <DayBars totals={totals} />
+            <DayBars totals={totals} accentOf={accentOf} />
           )}
         </Card>
       </div>
@@ -514,41 +514,65 @@ function RangeView({
  * One bar per day. Seven days or fewer read as weekdays, the way a week always
  * has; a month reads as dates, with only some labelled so they do not collide.
  */
-function DayBars({ totals }: { totals: RangeTotals }): JSX.Element {
+function DayBars({
+  totals,
+  accentOf,
+}: {
+  totals: RangeTotals;
+  accentOf: ReadonlyMap<string, string>;
+}): JSX.Element {
   const days = totals.byDay;
   const peak = Math.max(1, ...days.map((d) => d.focusedMs));
   const asWeek = days.length <= 7;
   const every = asWeek ? 1 : Math.ceil(days.length / 10);
+  // Stack the same profile in the same place every day: biggest overall at the bottom.
+  const order = new Map(totals.byProfile.map((p, i) => [p.profileName, i]));
   return (
-    <div className={`week-bars${asWeek ? '' : ' dense'}`}>
+    <div className={`week-bars stacked${asWeek ? '' : ' dense'}`}>
       {days.map((d, i) => {
         const date = new Date(d.dayStartWallClock);
         const label = asWeek
           ? (WEEKDAY_SHORT[date.getDay()] ?? '')
           : String(date.getDate());
         const spoken = asWeek ? label : dayLabel(d.dayStartWallClock);
+        const parts = d.byProfile
+          .filter((p) => p.focusedMs > 0)
+          .sort(
+            (a, b) => (order.get(a.profileName) ?? 99) - (order.get(b.profileName) ?? 99),
+          );
+        const heightPx = Math.round((d.focusedMs / peak) * 132);
+        const spokenParts = parts
+          .map((p) => `${p.profileName} ${humanDuration(p.focusedMs)}`)
+          .join(', ');
         return (
           <div className="week-bar" key={d.dayStartWallClock}>
             <span className="week-bar-value">
               {d.focusedMs === 0 ? '' : humanDuration(d.focusedMs)}
             </span>
-            {/*
-              The track is a plain block of definite height and the fill is
-              a percentage of it. A percentage height inside a flex column
-              resolves against an auto height and collapses to nothing —
-              which is how phase 5 shipped a progress bar that was never
-              visible on any machine.
-            */}
             <div
               className="week-bar-track"
               title={`${spoken}: ${humanDuration(d.focusedMs)}`}
             >
-              <div
-                className="week-bar-fill"
-                style={{ height: `${String(Math.round((d.focusedMs / peak) * 100))}%` }}
-                role="img"
-                aria-label={`${spoken}: ${humanDuration(d.focusedMs)}`}
-              />
+              {
+                <div
+                  className="week-bar-stack"
+                  role="img"
+                  aria-label={`${spoken}: ${humanDuration(d.focusedMs)}${spokenParts === '' ? '' : ` (${spokenParts})`}`}
+                >
+                  {parts.map((p) => (
+                    <div
+                      className="week-bar-seg"
+                      key={p.profileName}
+                      title={`${p.profileName}: ${humanDuration(p.focusedMs)}`}
+                      style={{
+                        height: `${String(Math.max(3, Math.round((p.focusedMs / d.focusedMs) * heightPx)))}px`,
+                        background:
+                          accentOf.get(p.profileName) ?? 'var(--tone-time-vivid)',
+                      }}
+                    />
+                  ))}
+                </div>
+              }
             </div>
             <span className="week-bar-day">{i % every === 0 ? label : ''}</span>
           </div>
