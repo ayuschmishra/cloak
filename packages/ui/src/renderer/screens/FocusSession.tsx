@@ -305,6 +305,7 @@ function Controls({ f, compact }: { f: Focus; compact: boolean }): JSX.Element {
       >
         <ResetGlyph />
       </button>
+      {compact && <MiniMusicButton f={f} />}
       {!compact && (
         <span className="fs-more">
           <button
@@ -653,6 +654,23 @@ function openOutside(url: string): void {
   window.open(url, '_blank', 'noopener');
 }
 
+/** The floating window's music shortcut: opens the service picked on the music card. */
+function MiniMusicButton({ f }: { f: Focus }): JSX.Element {
+  const m = MUSIC[f.data.music];
+  const label = `Open ${m.name}`;
+  return (
+    <button
+      type="button"
+      className="fs-btn"
+      aria-label={label}
+      title={label}
+      onClick={() => openOutside(m.app?.url ?? m.web)}
+    >
+      <NoteGlyph />
+    </button>
+  );
+}
+
 /**
  * The music card. Cloak doesn't play anything itself — it opens the service you
  * pick, in its app or your browser. If a block is running and that site is on
@@ -776,6 +794,7 @@ export function MiniFocus(): JSX.Element {
               >
                 <PlayGlyph />
               </button>
+              <MiniMusicButton f={f} />
             </div>
             <span className="mini-status">Ready</span>
           </>
