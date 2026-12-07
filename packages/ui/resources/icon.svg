@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#124a3f"/><stop offset="1" stop-color="#06201b"/></linearGradient>
+<radialGradient id="fur" gradientUnits="userSpaceOnUse" cx="76" cy="56" r="150"><stop offset="0" stop-color="#f8f1e5"/><stop offset="0.5" stop-color="#ead9bf"/><stop offset="1" stop-color="#b9a58a"/></radialGradient>
+</defs>
+<rect x="40" y="40" width="944" height="944" rx="220" fill="url(#bg)"/>
+<rect x="40" y="40" width="944" height="944" rx="220" fill="none" stroke="#4fa23c" stroke-opacity="0.55" stroke-width="10"/>
+<ellipse cx="512" cy="846" rx="230" ry="30" fill="#000" opacity="0.35"/>
+<g transform="translate(512 500) scale(3.55) translate(-100 -100)"><circle cx="100.0" cy="60.0" r="35" fill="url(#fur)"/><circle cx="138.0" cy="87.6" r="33" fill="url(#fur)"/><circle cx="123.5" cy="132.4" r="33" fill="url(#fur)"/><circle cx="76.5" cy="132.4" r="33" fill="url(#fur)"/><circle cx="62.0" cy="87.6" r="33" fill="url(#fur)"/><circle cx="100" cy="100" r="44" fill="url(#fur)"/><g transform="translate(2 -11) translate(100 98) scale(0.85) translate(-100 -98)"><g transform="translate(-4.0 0) rotate(-9 88 98)"><rect x="80" y="80" width="16" height="36" rx="8" fill="#15120e"/></g><g transform="translate(4.0 0) rotate(-9 112 98)"><rect x="104" y="80" width="16" height="36" rx="8" fill="#15120e"/></g></g></g>
+</svg>
