@@ -197,5 +197,4 @@ These are enforced by review, tests and lint rules — please keep them.
 - [RECOVERY.md](RECOVERY.md) — getting a machine back by hand
 - [HANDOFF.md](HANDOFF.md) — history, decisions and current status by phase
 - [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) — the phased plan
-- [COLD_TURKEY_FEATURES.md](COLD_TURKEY_FEATURES.md) — the feature-parity reference
 - [`tests/README.md`](../tests/README.md) — how the phase suites are organised
