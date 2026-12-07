@@ -7,7 +7,7 @@ import type { CoreClient } from './core/CoreClient.js';
 import './styles/global.css';
 import './styles/ct.css';
 import './styles/mine.css';
-import { MiniPomodoro } from './screens/Pomodoro.js';
+import { MiniFocus } from './screens/FocusSession.js';
 
 /**
  * Renderer entry point.
@@ -61,5 +61,5 @@ if (container === null) throw new Error('#root is missing from index.html');
 const isMini = window.location.hash === '#mini';
 
 createRoot(container).render(
-  <StrictMode>{isMini ? <MiniPomodoro /> : <App core={core} />}</StrictMode>,
+  <StrictMode>{isMini ? <MiniFocus /> : <App core={core} />}</StrictMode>,
 );

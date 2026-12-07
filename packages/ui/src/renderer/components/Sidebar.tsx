@@ -3,12 +3,12 @@ import { Icon, type IconName } from './Icon.js';
 import type { ExtensionStatus, Hint } from '../core/hints.js';
 import logoUrl from '../assets/logo-small.png';
 
-export type ScreenId = 'dashboard' | 'blocks' | 'pomodoro' | 'stats' | 'settings';
+export type ScreenId = 'dashboard' | 'blocks' | 'focus' | 'stats' | 'settings';
 
 const NAV: readonly { id: ScreenId; label: string; icon: IconName }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'gauge' },
   { id: 'blocks', label: 'Blocks', icon: 'shield' },
-  { id: 'pomodoro', label: 'Pomodoro', icon: 'clock' },
+  { id: 'focus', label: 'Focus session', icon: 'clock' },
   { id: 'stats', label: 'Statistics', icon: 'pie' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];

@@ -304,65 +304,6 @@ body {
   }
 }
 
-/* ── Pomodoro tab: the Windows Clock focus timer ─────────────────────────── */
-.pomo-page {
-  display: flex;
-  justify-content: center;
-  padding-top: 24px;
-}
-.pomo-card {
-  width: 380px;
-  padding: 18px 22px 22px;
-  border-radius: var(--r-card);
-  background: var(--mine-box);
-  border: 1px solid var(--mine-line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-.pomo-head {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.pomo-head h2 {
-  margin: 0;
-  font-size: 26px;
-}
-.pomo-dial .dial {
-  --ts: 1.35;
-}
-.pomo-length {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.pomo-length .round-btn {
-  width: 34px;
-  height: 34px;
-  font-size: 18px;
-}
-.pomo-minutes {
-  min-width: 70px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.pomo-presets {
-  display: flex;
-  gap: 8px;
-}
-.pomo-presets .btn.on {
-  background: var(--mine-track);
-  border-color: var(--mine-accent);
-}
-.pomo-note {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-3);
-}
-/* the dial, shared by the Pomodoro tab */
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -511,42 +452,6 @@ body.mini-body {
   gap: 8px;
   padding: 0 12px 12px;
 }
-.mini-dial {
-  position: relative;
-  width: 76px;
-  height: 76px;
-}
-.mini-dial svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.mini-dial-face {
-  fill: color-mix(in srgb, var(--mine-box), #fff 6%);
-}
-.mini-dot {
-  fill: color-mix(in srgb, var(--mine-text), transparent 82%);
-}
-.mini-dot.lit {
-  fill: var(--mine-ring);
-}
-.mini-reading {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  padding-top: 24px;
-  gap: 2px;
-}
-.mini-num {
-  font-size: 22px;
-  font-variant-numeric: tabular-nums;
-}
-.mini-unit {
-  font-size: 11px;
-  color: var(--text-2);
-}
 .mini .round-btn {
   width: 30px;
   height: 30px;
@@ -621,8 +526,456 @@ body.mini-body {
 .week-bars.stacked .week-bar-value {
   white-space: nowrap;
 }
-.ct-page.pomo-page {
-  align-items: flex-start;
-  justify-content: center;
+
+/* ── Focus session tab: the Windows Clock "Focus sessions" page ──────────── */
+.fs-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 560px));
+  gap: 18px;
+  align-items: start;
+}
+.fs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.fs-card {
+  position: relative;
+  background: var(--mine-box);
+  border: 1px solid var(--mine-line);
+  border-radius: 8px;
+  padding: 16px 18px 20px;
+}
+.fs-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+}
+.fs-card-head h2 {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+}
+.fs-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icon-btn.boxed {
+  background: var(--mine-track);
+}
+.fs-more {
+  position: relative;
+  display: inline-flex;
+}
+.fs-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #0e2f29;
+  border: 1px solid var(--mine-track);
+  box-shadow: var(--shadow-lg);
+}
+.fs-controls .fs-popover {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.fs-check,
+.fs-menu-item,
+.fs-goal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fs-check:hover,
+.fs-menu-item:hover:not(:disabled) {
+  background: var(--mine-track);
+}
+.fs-menu-item:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+.fs-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--mine-ring);
+}
+.fs-goal {
+  justify-content: space-between;
+  cursor: default;
+}
+.fs-goal select {
+  background: var(--mine-bg);
+  color: var(--text);
+  border: 1px solid var(--mine-track);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+/* the timer */
+.fs-running {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-top: 8px;
+}
+.fs-dial {
+  position: relative;
+}
+.fs-dial.lg {
+  width: 348px;
+  height: 348px;
+}
+.fs-dial.sm {
+  width: 82px;
+  height: 82px;
+}
+.fs-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fs-dial-face {
+  fill: color-mix(in srgb, var(--mine-box), #fff 5%);
+  stroke: color-mix(in srgb, var(--mine-text), transparent 92%);
+  stroke-width: 1;
+}
+.fs-tick {
+  stroke: color-mix(in srgb, var(--mine-text), transparent 86%);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.fs-tick.lit {
+  stroke: var(--mine-ring);
+}
+.fs-dot {
+  fill: color-mix(in srgb, var(--mine-text), transparent 82%);
+}
+.fs-dot.lit {
+  fill: var(--mine-ring);
+}
+.fs-dial-face-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fs-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.fs-dial.lg .fs-num {
+  font-size: 60px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+.fs-dial.lg .fs-unit {
+  font-size: 30px;
+  font-weight: 300;
+  color: var(--text-2);
+}
+.fs-dial.sm .fs-reading {
+  gap: 2px;
+}
+.fs-dial.sm .fs-num {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.fs-dial.sm .fs-unit {
+  font-size: 11px;
+  color: var(--text-2);
+}
+.fs-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fs-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--mine-track);
+  background: color-mix(in srgb, var(--mine-box), #fff 4%);
+  color: var(--text);
+  cursor: pointer;
+}
+.fs-btn:hover {
+  background: var(--mine-track);
+}
+.fs-btn.go {
+  background: var(--mine-ring);
+  border-color: transparent;
+  color: var(--mine-on-accent);
+}
+.fs-btn.go:hover {
+  background: #5cb547;
+}
+.fs-btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 2px solid var(--mine-accent);
+  outline-offset: 2px;
+}
+.fs-status {
+  min-height: 18px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* get ready */
+.fs-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 60px 20px 48px;
+}
+.fs-ready h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.fs-ready p {
+  margin: 0;
+  max-width: 340px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fs-spin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 14px;
+  border-radius: 8px;
+  background: var(--mine-bg);
+  border: 1px solid var(--mine-track);
+}
+.fs-spin input {
+  width: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 26px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.fs-spin input::-webkit-inner-spin-button,
+.fs-spin input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.fs-spin-unit {
+  color: var(--text-2);
+}
+.fs-spin-arrows {
+  display: flex;
+  flex-direction: column;
+}
+.fs-spin-arrows button {
+  width: 26px;
+  height: 18px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.fs-spin-arrows button:hover:not(:disabled) {
+  background: var(--mine-track);
+  color: var(--text);
+}
+.fs-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* daily progress */
+.fs-progress-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 6px;
+}
+.fs-figure,
+.fs-ring-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.fs-figure-label {
+  font-size: 15px;
+}
+.fs-figure-num {
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.fs-figure-unit {
+  font-size: 15px;
+  color: var(--text-2);
+}
+.fs-ring {
+  position: relative;
+  width: 260px;
+  height: 260px;
+}
+.fs-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fs-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mine-text), transparent 75%);
+  stroke-width: 9;
+}
+.fs-ring-fill {
+  fill: none;
+  stroke: var(--mine-ring);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+.fs-ring-text {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+}
+.fs-completed {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* tasks */
+.fs-tasks-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 48px 20px 40px;
+}
+.fs-empty h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.fs-empty p {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.fs-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fs-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.fs-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--mine-track);
+  background: var(--mine-bg);
+  color: var(--text);
+  font: inherit;
+}
+.fs-task-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fs-task-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.fs-task-list li:hover {
+  background: var(--mine-box-hover);
+}
+.fs-task-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+.fs-task-list input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--mine-ring);
+}
+.fs-task-list li.done span {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+
+/* the compact window */
+.mini .fs-controls {
+  gap: 8px;
+}
+.mini .fs-btn {
+  width: 30px;
+  height: 30px;
+}
+.mascot-mark {
+  display: block;
+}
+
+@media (max-width: 1180px) {
+  .fs-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
