@@ -116,14 +116,31 @@ describe('shell', () => {
     expect(screen.getByRole('heading', { name: /Focused today/i })).toBeInTheDocument();
   });
 
-  it('has exactly four tabs in the sidebar', async () => {
+  it('has exactly five tabs in the sidebar', async () => {
     await renderApp();
     const sidebar = screen.getByRole('navigation', { name: 'Main' });
     const tabs = within(sidebar)
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label'))
       .filter((n) => n !== null);
-    expect(tabs).toEqual(['Dashboard', 'Blocks', 'Statistics', 'Settings']);
+    expect(tabs).toEqual(['Dashboard', 'Blocks', 'Pomodoro', 'Statistics', 'Settings']);
+  });
+
+  it('runs a Pomodoro that locks nothing', async () => {
+    window.localStorage.removeItem('cloak.pomodoro');
+    const { core, user } = await renderApp();
+    await user.click(screen.getByRole('button', { name: 'Pomodoro' }));
+    expect(screen.getByText('25 min')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '45m' }));
+    expect(screen.getByText('45 min')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(core.state().sessionState).not.toBe('locked');
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    window.localStorage.removeItem('cloak.pomodoro');
   });
 
   it('shows today from the history, not invented numbers', async () => {

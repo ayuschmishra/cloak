@@ -80,11 +80,12 @@ export function KeepOnTopGlyph(): JSX.Element {
   );
 }
 
+/** Windows Clock's "back to full view": the same tile, the arrow pointing out. */
 export function BackToFullGlyph(): JSX.Element {
   return (
     <svg
-      width="14"
-      height="14"
+      width="15"
+      height="15"
       viewBox="0 0 16 16"
       aria-hidden="true"
       fill="none"
@@ -93,9 +94,10 @@ export function BackToFullGlyph(): JSX.Element {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M6.5 13.5h-4v-4" />
-      <path d="M2.5 13.5l5-5" />
-      <path d="M4.5 6.5v-3a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3" />
+      <path d="M2.5 7.5v-4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4" />
+      <path d="M9 2.5v5h4.5" />
+      <path d="M7 9L2.7 13.3" />
+      <path d="M2.5 10.5v3h3" />
     </svg>
   );
 }

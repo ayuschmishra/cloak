@@ -7,7 +7,7 @@ import type { CoreClient } from './core/CoreClient.js';
 import './styles/global.css';
 import './styles/ct.css';
 import './styles/mine.css';
-import { MiniTimer } from './components/TimerCard.js';
+import { MiniPomodoro } from './screens/Pomodoro.js';
 
 /**
  * Renderer entry point.
@@ -61,5 +61,5 @@ if (container === null) throw new Error('#root is missing from index.html');
 const isMini = window.location.hash === '#mini';
 
 createRoot(container).render(
-  <StrictMode>{isMini ? <MiniTimer core={core} /> : <App core={core} />}</StrictMode>,
+  <StrictMode>{isMini ? <MiniPomodoro /> : <App core={core} />}</StrictMode>,
 );

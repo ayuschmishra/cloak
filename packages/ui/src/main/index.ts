@@ -227,7 +227,7 @@ function openMiniTimer(): void {
     skipTaskbar: false,
     show: false,
     backgroundColor: '#071a17',
-    title: 'Cloak timer',
+    title: 'Focus session',
     icon: appIcon(),
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),

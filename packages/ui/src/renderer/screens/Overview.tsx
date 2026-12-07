@@ -14,7 +14,6 @@ import { DayGrid, buildDayBlocks } from '../components/DayGrid.js';
 import { TimelineChart, WeekChart } from '../components/TimelineChart.js';
 import { Icon } from '../components/Icon.js';
 import { Mascot } from '../components/Mascot.js';
-import { TimerCard, type NextBlock } from '../components/TimerCard.js';
 import {
   clockDuration,
   humanDuration,
@@ -108,14 +107,12 @@ export function Overview({
   const { snapshot, progress } = state;
 
   const nextUp = today.upcoming.find((u) => u.startMinute > today.nowMinute) ?? null;
-  const next: NextBlock | null =
+  const next: { name: string; startLabel: string } | null =
     nextUp === null
       ? null
       : {
           name: nameOf(nextUp.rule.profileId),
           startLabel: minuteOfDayLabel(nextUp.startMinute),
-          durationMs: (nextUp.endMinute - nextUp.startMinute) * 60_000,
-          accent: profiles.find((p) => p.id === nextUp.rule.profileId)?.accent ?? null,
         };
   const runningAccent =
     snapshot === null
@@ -196,13 +193,6 @@ export function Overview({
             )}
           </div>
         </div>
-        <TimerCard
-          state={state}
-          profiles={profiles}
-          next={next}
-          onStop={state.stopCode.configured ? onStopCode : onMasterReset}
-          onStart={onOpenBlocks}
-        />
       </div>
 
       <section>

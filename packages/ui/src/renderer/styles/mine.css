@@ -195,7 +195,7 @@ body {
 
 .mine-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
   margin-bottom: 18px;
@@ -304,29 +304,65 @@ body {
   }
 }
 
-/* focus dial — Windows Clock style ticks */
-.mine-timer {
-  width: 300px;
-  padding: 16px 18px 18px;
+/* ── Pomodoro tab: the Windows Clock focus timer ─────────────────────────── */
+.pomo-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+}
+.pomo-card {
+  width: 380px;
+  padding: 18px 22px 22px;
   border-radius: var(--r-card);
   background: var(--mine-box);
   border: 1px solid var(--mine-line);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  /* The board: timer box nudged (-66, 14). */
-  transform: translate(-66px, 14px);
-  align-self: start;
+  gap: 16px;
 }
-.mine-timer-head {
+.pomo-head {
   align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
 }
+.pomo-head h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.pomo-dial .dial {
+  --ts: 1.35;
+}
+.pomo-length {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pomo-length .round-btn {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+}
+.pomo-minutes {
+  min-width: 70px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pomo-presets {
+  display: flex;
+  gap: 8px;
+}
+.pomo-presets .btn.on {
+  background: var(--mine-track);
+  border-color: var(--mine-accent);
+}
+.pomo-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+/* the dial, shared by the Pomodoro tab */
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -584,4 +620,9 @@ body.mini-body {
 }
 .week-bars.stacked .week-bar-value {
   white-space: nowrap;
+}
+.ct-page.pomo-page {
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
 }
