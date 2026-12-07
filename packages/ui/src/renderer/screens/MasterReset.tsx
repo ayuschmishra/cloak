@@ -153,30 +153,21 @@ function NotStarted({
       <div className="step-body">
         {profileName !== null && remainingSessionMs !== null && (
           <p className="muted" style={{ marginTop: 0, fontSize: 13, lineHeight: 1.55 }}>
-            Your <strong>{profileName}</strong> session has{' '}
-            <strong>{humanDuration(remainingSessionMs)}</strong> left. If you know your
-            stop code, closing this and using it is much faster.
+            <strong>{profileName}</strong> has{' '}
+            <strong>{humanDuration(remainingSessionMs)}</strong> left. Your stop code is
+            faster.
           </p>
         )}
         <p className="muted" style={{ fontSize: 13, lineHeight: 1.55 }}>
-          The reset is the way out that needs nothing from you — no code, no password, no
-          reason to type. It takes <strong>48 hours</strong>, and then Cloak ends the
-          session, removes every restriction and clears your stop code so you can set a
-          new one.
-        </p>
-        <p className="muted" style={{ fontSize: 13, lineHeight: 1.55 }}>
-          You can start it now and cancel any time. Nothing changes until the 48 hours are
-          up.
+          No code needed. After <strong>48 hours</strong> Cloak ends the session, lifts
+          every block and clears your stop code. Cancel any time.
         </p>
         {/*
-         * Said plainly, because it is the part people will otherwise discover by
-         * trying it. Shutting the machine down does not stop the clock, but only
-         * 24 of the 48 hours can be credited while Cloak is not running — the
-         * rest has to pass with the app on.
+         * Kept, because people otherwise find it out by trying: only 24 of the 48
+         * hours can pass while Cloak is not running.
          */}
         <p className="dim" style={{ fontSize: 12, lineHeight: 1.5 }}>
-          Time keeps counting while your computer is off, up to 24 hours in total. Beyond
-          that, Cloak needs to be running for the clock to move.
+          Up to 24 of the hours can pass while your computer is off.
         </p>
       </div>
       <div className="row" style={{ gap: 9 }}>

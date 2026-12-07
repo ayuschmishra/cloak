@@ -124,12 +124,10 @@ export function Overview({
     snapshot === null
       ? null
       : (profiles.find((p) => p.id === snapshot.profileId)?.accent ?? null);
-  const canBreak =
-    locked &&
-    snapshot !== null &&
-    state.breaks.enabled &&
-    !state.breaks.active &&
-    state.breaks.availableMs > 0;
+  // The pause button opens the break panel; the panel itself says what is earned.
+  const canBreak = locked && snapshot !== null && snapshot.policy.breaks.enabled;
+  const [breaksOpen, setBreaksOpen] = useState(false);
+  const showBreaks = canBreak && (breaksOpen || state.breaks.active);
 
   return (
     <div className="ct-page">
@@ -210,10 +208,21 @@ export function Overview({
           profiles={profiles}
           next={next}
           canBreak={canBreak}
-          onBreak={() => onStartBreak(state.breaks.availableMs)}
+          onBreak={() => setBreaksOpen((o) => !o)}
           onStop={state.stopCode.configured ? onStopCode : onMasterReset}
           onStart={onOpenBlocks}
-        />
+          breaksOpen={showBreaks}
+        >
+          {showBreaks && (
+            <div className="mine-breaks">
+              <BreakCard
+                breaks={state.breaks}
+                onStart={onStartBreak}
+                onEnd={onEndBreak}
+              />
+            </div>
+          )}
+        </TimerCard>
       </div>
 
       <section>
@@ -280,15 +289,6 @@ export function Overview({
               {!state.stopCode.configured &&
                 ' No stop code is set, so the 48-hour reset is its only exit.'}
             </p>
-            {snapshot.policy.breaks.enabled && (
-              <div className="ct-active-breaks">
-                <BreakCard
-                  breaks={state.breaks}
-                  onStart={onStartBreak}
-                  onEnd={onEndBreak}
-                />
-              </div>
-            )}
           </>
         ) : (
           <InfoLine>

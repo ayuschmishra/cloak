@@ -798,9 +798,11 @@ describe('the 48-hour reset', () => {
 
   it('says what it costs before it is started, including the offline cap', async () => {
     const { dialog } = await openReset();
-    expect(within(dialog).getByText(/takes/)).toHaveTextContent('48 hours');
+    expect(within(dialog).getByText(/No code needed/)).toHaveTextContent('48 hours');
     expect(
-      within(dialog).getByText(/while your computer is off, up to 24 hours/i),
+      within(dialog).getByText(
+        /Up to 24 of the hours can pass while your computer is off/i,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -1000,6 +1002,12 @@ describe('honesty about what Cloak does', () => {
 });
 
 describe('breaks', () => {
+  // The break panel opens from the timer's pause button.
+  const openBreaks = async (user: {
+    click: (el: Element) => Promise<void>;
+  }): Promise<void> => {
+    await user.click(screen.getByRole('button', { name: 'Breaks' }));
+  };
   const slider = (): HTMLInputElement =>
     screen.getByLabelText<HTMLInputElement>('Break length in minutes');
   const drag = (minutes: number): void => {
@@ -1007,7 +1015,8 @@ describe('breaks', () => {
   };
 
   it('offers a break on the dashboard, and says what it does', async () => {
-    await renderApp({ startLocked: true });
+    const { user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     expect(screen.getByText('Break timer')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Take a .* break/ })).toBeEnabled();
     expect(screen.getByText(/Nothing is unblocked/)).toBeInTheDocument();
@@ -1015,6 +1024,7 @@ describe('breaks', () => {
 
   it('lets any whole number of minutes be chosen, not just the presets', async () => {
     const { user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     drag(11);
     expect(screen.getByText('11 min')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Take a 11 minute break/ }));
@@ -1023,7 +1033,8 @@ describe('breaks', () => {
   });
 
   it('runs the slider to the full 45 minutes even before they are earned', async () => {
-    await renderApp({ startLocked: true });
+    const { user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     expect(slider().max).toBe('45');
     drag(45);
     expect(screen.getByRole('button', { name: /Only 14m earned/ })).toBeDisabled();
@@ -1032,7 +1043,8 @@ describe('breaks', () => {
   });
 
   it('disables a preset that costs more than has been earned', async () => {
-    await renderApp({ startLocked: true });
+    const { user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     expect(screen.getByRole('button', { name: '10m' })).toBeEnabled();
     expect(screen.getByRole('button', { name: '30m' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '45m' })).toBeDisabled();
@@ -1041,12 +1053,14 @@ describe('breaks', () => {
   it('refuses one before any has been earned, and explains why', async () => {
     const { user } = await renderApp();
     await startBlock(user, 'Study', '45 min');
+    await openBreaks(user);
     expect(screen.getByRole('button', { name: /earned/ })).toBeDisabled();
     expect(screen.getByText(/break time is earned as you work/i)).toBeInTheDocument();
   });
 
   it('holds the countdown still while the break runs', async () => {
     const { core, user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     const clocks = (): string[] =>
       screen.getAllByText(/^\d\d:\d\d:\d\d$/).map((n) => n.textContent ?? '');
     const before = clocks();
@@ -1061,6 +1075,7 @@ describe('breaks', () => {
 
   it('goes back to work on demand, and counts the break against the ratio', async () => {
     const { core, user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     await user.click(screen.getByRole('button', { name: /Take a .* break/ }));
     core.advance(3 * 60_000);
     await user.click(await screen.findByRole('button', { name: /Back to work/ }));
@@ -1070,6 +1085,7 @@ describe('breaks', () => {
 
   it('shows the later end time once break time has been spent', async () => {
     const { core, user } = await renderApp({ startLocked: true });
+    await openBreaks(user);
     drag(5);
     await user.click(screen.getByRole('button', { name: /Take a 5 minute break/ }));
     core.advance(5 * 60_000);

@@ -1,4 +1,4 @@
-import { useEffect, useState, type JSX } from 'react';
+import { useEffect, useState, type JSX, type ReactNode } from 'react';
 import type { CoreEvent, CoreState, Profile } from '@cloak/shared';
 import { BackToFullGlyph, FocusDial, KeepOnTopGlyph } from './FocusDial.js';
 import { timeOfDay } from '../core/format.js';
@@ -106,6 +106,8 @@ export function TimerCard({
   onBreak,
   onStop,
   onStart,
+  breaksOpen,
+  children,
 }: {
   state: CoreState;
   profiles: readonly Profile[];
@@ -114,6 +116,10 @@ export function TimerCard({
   onBreak: () => void;
   onStop: () => void;
   onStart: () => void;
+  /** Whether the break panel under the dial is showing. */
+  breaksOpen: boolean;
+  /** The break panel, shown under the buttons when open. */
+  children?: ReactNode;
 }): JSX.Element {
   const v = timerView(state, profiles, next);
   return (
@@ -142,8 +148,9 @@ export function TimerCard({
             <button
               type="button"
               className="round-btn main"
-              aria-label="Take a break"
-              title={canBreak ? 'Take a break' : 'This block has no breaks'}
+              aria-label="Breaks"
+              aria-expanded={breaksOpen}
+              title={canBreak ? 'Breaks' : 'This block has no breaks'}
               disabled={!canBreak}
               onClick={onBreak}
             >
@@ -171,6 +178,7 @@ export function TimerCard({
           </button>
         )}
       </div>
+      {children}
     </section>
   );
 }

@@ -197,7 +197,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
-  align-items: center;
+  align-items: start;
   margin-bottom: 18px;
 }
 .mine-hello {
@@ -210,21 +210,27 @@ body {
 .mine-hello-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
+  /* The board: text nudged (-40, -64) to sit beside the mascot's head. */
+  transform: translate(-40px, -64px);
 }
 .mine-hello-text h2 {
   margin: 0;
-  font-size: 30px;
-  line-height: 1.1;
+  font-size: 46px;
+  line-height: 1.05;
 }
 .mine-hello-text p {
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
+  gap: 9px;
+  font-size: 16px;
   color: var(--text-2);
+}
+.mine-hello-text .mine-dot {
+  width: 9px;
+  height: 9px;
 }
 .mine-dot {
   width: 7px;
@@ -237,8 +243,10 @@ body {
 /* mascot — the Site Guard float and blink, with eyes that follow the cursor */
 .mascot-stage {
   flex: none;
-  width: 250px;
-  height: 256px;
+  /* The board: 175% of 200×205, nudged (-6, -6). */
+  width: 350px;
+  height: 359px;
+  transform: translate(-6px, -6px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -307,6 +315,14 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  /* The board: timer box nudged (-66, 14). */
+  transform: translate(-66px, 14px);
+  align-self: start;
+}
+.mine-breaks {
+  align-self: stretch;
+  margin-top: 4px;
+  text-align: left;
 }
 .mine-timer-head {
   align-self: stretch;
