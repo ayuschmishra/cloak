@@ -6,6 +6,8 @@ import { BridgeCore, cloakBridge } from './core/BridgeCore.js';
 import type { CoreClient } from './core/CoreClient.js';
 import './styles/global.css';
 import './styles/ct.css';
+import './styles/mine.css';
+import { MiniTimer } from './components/TimerCard.js';
 
 /**
  * Renderer entry point.
@@ -55,8 +57,9 @@ const core = chooseCore();
 const container = document.getElementById('root');
 if (container === null) throw new Error('#root is missing from index.html');
 
+// The keep-on-top window loads this same page with #mini.
+const isMini = window.location.hash === '#mini';
+
 createRoot(container).render(
-  <StrictMode>
-    <App core={core} />
-  </StrictMode>,
+  <StrictMode>{isMini ? <MiniTimer core={core} /> : <App core={core} />}</StrictMode>,
 );

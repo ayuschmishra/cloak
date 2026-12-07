@@ -135,7 +135,7 @@ export function Blocks({
             <>
               <button
                 type="button"
-                className="btn primary icon"
+                className="btn primary icon new-block"
                 aria-label="New block"
                 title="New block"
                 onClick={() => {
@@ -290,7 +290,7 @@ export function Blocks({
       {!locked && (
         <button
           type="button"
-          className="btn primary ct-new"
+          className="btn primary ct-new new-block"
           onClick={() => {
             const id = onCreate();
             if (id !== null) setOpen({ kind: 'edit', id });

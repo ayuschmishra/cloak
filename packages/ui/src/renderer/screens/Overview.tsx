@@ -14,6 +14,8 @@ import { BreakCard } from '../components/BreakCard.js';
 import { DayGrid, buildDayBlocks } from '../components/DayGrid.js';
 import { TimelineChart, WeekChart } from '../components/TimelineChart.js';
 import { Icon } from '../components/Icon.js';
+import { Mascot } from '../components/Mascot.js';
+import { TimerCard, type NextBlock } from '../components/TimerCard.js';
 import {
   clockDuration,
   humanDuration,
@@ -108,6 +110,27 @@ export function Overview({
 
   const { snapshot, progress } = state;
 
+  const nextUp = today.upcoming.find((u) => u.startMinute > today.nowMinute) ?? null;
+  const next: NextBlock | null =
+    nextUp === null
+      ? null
+      : {
+          name: nameOf(nextUp.rule.profileId),
+          startLabel: minuteOfDayLabel(nextUp.startMinute),
+          durationMs: (nextUp.endMinute - nextUp.startMinute) * 60_000,
+          accent: profiles.find((p) => p.id === nextUp.rule.profileId)?.accent ?? null,
+        };
+  const runningAccent =
+    snapshot === null
+      ? null
+      : (profiles.find((p) => p.id === snapshot.profileId)?.accent ?? null);
+  const canBreak =
+    locked &&
+    snapshot !== null &&
+    state.breaks.enabled &&
+    !state.breaks.active &&
+    state.breaks.availableMs > 0;
+
   return (
     <div className="ct-page">
       {state.protection !== 'healthy' && (
@@ -147,6 +170,51 @@ export function Overview({
           )}
         </div>
       ))}
+
+      <div className="mine-hero">
+        <div className="mine-hello">
+          <Mascot />
+          <div className="mine-hello-text">
+            {locked && snapshot !== null ? (
+              <>
+                <h2>Locked in</h2>
+                <p>
+                  <span
+                    className="mine-dot"
+                    style={{
+                      background:
+                        runningAccent === null
+                          ? 'var(--mine-accent)'
+                          : `var(--cat-${runningAccent})`,
+                    }}
+                  />
+                  {snapshot.profileName} until{' '}
+                  {timeOfDay(snapshot.plannedEndWallClock + state.breaks.usedMs)}.{' '}
+                  {state.blockedAttempts} blocked.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>All clear</h2>
+                <p>
+                  {next === null
+                    ? 'Nothing scheduled today.'
+                    : `${next.name} starts at ${next.startLabel}.`}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+        <TimerCard
+          state={state}
+          profiles={profiles}
+          next={next}
+          canBreak={canBreak}
+          onBreak={() => onStartBreak(state.breaks.availableMs)}
+          onStop={state.stopCode.configured ? onStopCode : onMasterReset}
+          onStart={onOpenBlocks}
+        />
+      </div>
 
       <section>
         <SectionTitle>Active blocks</SectionTitle>

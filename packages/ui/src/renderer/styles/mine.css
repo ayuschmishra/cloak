@@ -1,0 +1,474 @@
+/*
+ * Cloak "black, green, beige" theme.
+ *
+ * The palette, type and shapes chosen on the redesign board: a black frame,
+ * deep green cards, a leaf-green accent and warm beige text. Loaded last, so it
+ * wins over tokens.css (both Light and Dark) and the Cold Turkey layout.
+ *
+ * Only tokens and a handful of surface rules change here. Every component keeps
+ * reading the same semantic roles, so the meaning of a colour does not move.
+ */
+
+@font-face {
+  font-family: 'EB Garamond';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/eb-garamond-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'EB Garamond';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/eb-garamond-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 300;
+  font-display: swap;
+  src: url('../assets/fonts/geist-sans-latin-300-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/geist-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/geist-sans-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/geist-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/geist-sans-latin-700-normal.woff2') format('woff2');
+}
+
+/* html:root beats both :root[data-theme] and the prefers-color-scheme block. */
+html:root,
+html:root[data-theme] {
+  color-scheme: dark;
+
+  /* the board's colours */
+  --mine-bg: #0a0a0a;
+  --mine-box: #0b2a25;
+  --mine-box-hover: #0e332d;
+  --mine-accent: #4fa23c;
+  --mine-on-accent: #0a0a0a;
+  --mine-text: #ffffeb;
+  --mine-muted: #b9c9b4;
+  --mine-chart: #639368;
+  --mine-line: #123b34;
+  --mine-track: #1b4a41;
+  --mine-new-block: #5d8eb5;
+  --mine-ring: #4fa23c;
+  --mine-cat: #ead9bf;
+
+  /* block colours */
+  --block-study: #ffffeb;
+  --block-deep: #d65c5c;
+  --block-coding: #3b69a9;
+  --block-light: #7a95d9;
+
+  /* surfaces */
+  --surface: var(--mine-bg);
+  --surface-sunken: #070707;
+  --card: var(--mine-box);
+  --card-hover: var(--mine-box-hover);
+  --border: var(--mine-line);
+  --border-strong: var(--mine-track);
+
+  /* text */
+  --text: var(--mine-text);
+  --text-2: var(--mine-muted);
+  --text-3: #8a9c89;
+  --text-inverse: var(--mine-on-accent);
+
+  /* tones */
+  --tone-time: #8fc37f;
+  --tone-time-vivid: var(--mine-chart);
+  --tone-time-bright: var(--mine-accent);
+  --tone-time-soft: #0d2a22;
+  --tone-time-border: var(--mine-track);
+  --tone-time-grad-from: var(--mine-chart);
+  --tone-time-grad-to: var(--mine-accent);
+
+  --tone-focus: #6cc257;
+  --tone-focus-bright: var(--mine-accent);
+  --tone-focus-soft: #10301f;
+  --tone-focus-border: #24502e;
+  --tone-focus-grad-from: var(--mine-accent);
+  --tone-focus-grad-to: #8fc37f;
+
+  --tone-attention: #e3b35c;
+  --tone-attention-bright: #f0c46f;
+  --tone-attention-soft: #2a2110;
+  --tone-attention-border: #4a3a18;
+
+  --tone-danger: #e06b6b;
+  --tone-danger-soft: #2b1414;
+
+  --cat-blue: var(--block-coding);
+  --cat-green: var(--mine-accent);
+  --cat-amber: #d6a85c;
+  --cat-orange: var(--block-deep);
+  --cat-violet: var(--block-light);
+
+  --brand-grad-from: var(--mine-accent);
+  --brand-grad-to: #8fc37f;
+  --nav-active-from: var(--mine-box);
+  --nav-active-to: var(--mine-box);
+
+  /* shape */
+  --r-card: 11px;
+  --r-pill: 6px;
+
+  --shadow-sm: none;
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  /* type */
+  --font: 'Geist', system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --font-head: 'EB Garamond', Georgia, 'Times New Roman', serif;
+
+  /* Cold Turkey layout roles */
+  --chrome: var(--mine-bg);
+  --chrome-text: var(--mine-text);
+  --chrome-active: var(--mine-box);
+  --panel: var(--mine-bg);
+  --row: var(--mine-box);
+  --row-hover: var(--mine-box-hover);
+  --row-edge: var(--mine-track);
+  --well: #070707;
+  --ct-green: var(--mine-accent);
+  --green-hover: #5cb547;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--mine-bg);
+  color: var(--mine-text);
+}
+
+/* Headings: the serif, at a calm weight, no condensed caps. */
+.ct-title,
+.brand-name,
+.ct-page h1,
+.ct-page h2 {
+  font-family: var(--font-head);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Primary actions: leaf green with dark text (6.2:1). */
+.btn.primary,
+.btn.go {
+  background: var(--mine-accent);
+  border-color: var(--mine-accent);
+  color: var(--mine-on-accent);
+}
+.btn.primary:hover,
+.btn.go:hover {
+  background: #5cb547;
+  border-color: #5cb547;
+}
+
+/* The one button that gets its own colour. */
+.btn.new-block {
+  background: var(--mine-new-block);
+  border-color: var(--mine-new-block);
+  color: #0a0a0a;
+}
+
+/* ── dashboard hero: mascot + focus dial ─────────────────────────────────── */
+
+.mine-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.mine-hello {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 10px 6px;
+  min-width: 0;
+}
+.mine-hello-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.mine-hello-text h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.mine-hello-text p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.mine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--mine-accent);
+}
+
+/* mascot — the Site Guard float and blink, with eyes that follow the cursor */
+.mascot-stage {
+  flex: none;
+  width: 250px;
+  height: 256px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.mascot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.mascot-body {
+  animation: mascot-bob 4.6s ease-in-out infinite;
+}
+.mascot-ground {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-ground 4.6s ease-in-out infinite;
+}
+.mascot-eyes {
+  transition: transform 0.14s ease-out;
+}
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 5.4s infinite;
+}
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes mascot-ground {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleX(0.86);
+    opacity: 0.24;
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* focus dial — Windows Clock style ticks */
+.mine-timer {
+  width: 300px;
+  padding: 16px 18px 18px;
+  border-radius: var(--r-card);
+  background: var(--mine-box);
+  border: 1px solid var(--mine-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.mine-timer-head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--mine-track);
+  color: var(--text);
+}
+.icon-btn:focus-visible,
+.round-btn:focus-visible {
+  outline: 2px solid var(--mine-accent);
+  outline-offset: 2px;
+}
+.dial {
+  --ts: 1;
+  position: relative;
+  width: calc(196px * var(--ts));
+  height: calc(196px * var(--ts));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mine-box), #fff 5%);
+  border: 1px solid var(--mine-line);
+  flex: none;
+}
+.dial-tick {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(6px * var(--ts));
+  margin-left: calc(-3px * var(--ts));
+  height: 100%;
+  pointer-events: none;
+}
+.dial-tick > span {
+  position: absolute;
+  left: 0;
+  top: calc(12px * var(--ts));
+  width: 100%;
+  height: calc(18px * var(--ts));
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--mine-text), transparent 86%);
+}
+.dial-tick.lit > span {
+  background: var(--mine-ring);
+}
+.dial-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.dial-num {
+  font-size: calc(44px * var(--ts));
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.dial-unit {
+  font-size: calc(20px * var(--ts));
+  font-weight: 300;
+  color: var(--text-2);
+  margin-left: 6px;
+}
+.dial-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.round-btns {
+  display: flex;
+  gap: 14px;
+}
+.round-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--mine-line);
+  background: var(--mine-track);
+  color: var(--text);
+  cursor: pointer;
+}
+.round-btn.main {
+  background: var(--mine-ring);
+  border-color: transparent;
+  color: var(--mine-on-accent);
+}
+.round-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── the keep-on-top window ──────────────────────────────────────────────── */
+
+body.mini-body {
+  background: color-mix(in srgb, var(--mine-box), #000 30%);
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+.mini {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mine-line);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.mini-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  -webkit-app-region: drag;
+}
+.mini-bar button {
+  -webkit-app-region: no-drag;
+}
+.mini-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+.mini-body-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.mini .dial {
+  --ts: 0.68;
+}
+.mini .round-btn {
+  width: 36px;
+  height: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-eyes {
+    transition: none;
+  }
+}
