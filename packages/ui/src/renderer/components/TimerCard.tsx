@@ -1,6 +1,6 @@
 import { useEffect, useState, type JSX } from 'react';
 import type { CoreEvent, CoreState, Profile } from '@cloak/shared';
-import { BackToFullGlyph, FocusDial, KeepOnTopGlyph } from './FocusDial.js';
+import { BackToFullGlyph, FocusDial, KeepOnTopGlyph, dialReading } from './FocusDial.js';
 import { timeOfDay } from '../core/format.js';
 import { timerWindow } from '../core/timer-window.js';
 import type { CoreClient } from '../core/CoreClient.js';
@@ -60,10 +60,6 @@ export function timerView(
     aria: 'Nothing is running',
     running: false,
   };
-}
-
-function dotStyle(accent: string | null): { background: string } {
-  return { background: accent === null ? 'var(--mine-accent)' : `var(--cat-${accent})` };
 }
 
 function StopGlyph(): JSX.Element {
@@ -152,10 +148,52 @@ export function TimerCard({
   );
 }
 
+/** The compact dial: a ring of 60 dots, the ones for the time left lit. */
+function MiniDial({
+  fraction,
+  remainingMs,
+  label,
+}: {
+  fraction: number | null;
+  remainingMs: number;
+  label: string;
+}): JSX.Element {
+  const DOTS = 60;
+  const lit =
+    fraction === null ? 0 : Math.round(Math.min(1, Math.max(0, fraction)) * DOTS);
+  const { num, unit } =
+    fraction === null && remainingMs <= 0
+      ? { num: '—', unit: '' }
+      : dialReading(remainingMs);
+  return (
+    <div className="mini-dial" role="img" aria-label={label}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="49" className="mini-dial-face" />
+        {Array.from({ length: DOTS }, (_, i) => {
+          const a = (i / DOTS) * Math.PI * 2 - Math.PI / 2;
+          return (
+            <circle
+              key={i}
+              cx={50 + 41 * Math.cos(a)}
+              cy={50 + 41 * Math.sin(a)}
+              r={1.5}
+              className={i < lit ? 'mini-dot lit' : 'mini-dot'}
+            />
+          );
+        })}
+      </svg>
+      <span className="mini-reading">
+        <span className="mini-num">{num}</span>
+        <span className="mini-unit">{unit}</span>
+      </span>
+    </div>
+  );
+}
+
 /**
  * The floating window's whole interface. It reads the same state the main
- * window does and has no buttons that touch a session: back to the full view,
- * or close.
+ * window does. Its stop button only brings the full window back, where the stop
+ * code or the 48-hour reset decide — the floating window can never end a session.
  */
 export function MiniTimer({ core }: { core: CoreClient }): JSX.Element {
   const [state, setState] = useState<CoreState | null>(null);
@@ -176,48 +214,52 @@ export function MiniTimer({ core }: { core: CoreClient }): JSX.Element {
   return (
     <div className="mini" role="dialog" aria-label="Timer, kept on top">
       <div className="mini-bar">
-        <span className="mini-title">
-          <span className="mine-dot" style={dotStyle(v?.accent ?? null)} />
-          {v?.title ?? 'Cloak'}
-        </span>
-        <span>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Back to full view"
-            title="Back to full view"
-            onClick={() => void win.backToFull()}
-          >
-            <BackToFullGlyph />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Close"
-            title="Close"
-            onClick={() => void win.close()}
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path
-                d="M2.5 2.5l7 7M9.5 2.5l-7 7"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </span>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Back to full view"
+          title="Back to full view"
+          onClick={() => void win.backToFull()}
+        >
+          <BackToFullGlyph />
+        </button>
+        <span className="mini-title">{v?.title ?? 'Cloak'}</span>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Close"
+          title="Close"
+          onClick={() => void win.close()}
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M2.5 2.5l7 7M9.5 2.5l-7 7"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
       </div>
-      <div className="mini-body-inner">
-        {v !== null && (
-          <FocusDial
-            fraction={v.fraction}
-            remainingMs={v.remainingMs}
-            sub={v.sub}
-            label={v.aria}
-          />
-        )}
-      </div>
+      {v !== null && (
+        <div className="mini-body-inner">
+          <MiniDial fraction={v.fraction} remainingMs={v.remainingMs} label={v.aria} />
+          {v.running && (
+            <button
+              type="button"
+              className="round-btn main"
+              aria-label="End early in Cloak"
+              title="End early in Cloak"
+              onClick={() => void win.backToFull()}
+            >
+              <StopGlyph />
+            </button>
+          )}
+          <span className="mini-status">
+            {v.running ? v.sub : v.title === 'Nothing running' ? 'Idle' : v.sub}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

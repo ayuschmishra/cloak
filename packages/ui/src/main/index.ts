@@ -206,8 +206,8 @@ function openMiniTimer(): void {
     miniWindow.focus();
     return;
   }
-  const W = 260;
-  const H = 250;
+  const W = 220;
+  const H = 196;
   const anchor =
     window !== null && !window.isDestroyed() ? window.getBounds() : undefined;
   const display =

@@ -447,21 +447,24 @@ body.mini-body {
   box-sizing: border-box;
 }
 .mini-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
   align-items: center;
-  justify-content: space-between;
-  height: 36px;
-  padding: 0 6px 0 12px;
+  height: 40px;
+  padding: 4px 4px 0;
   -webkit-app-region: drag;
 }
 .mini-bar button {
   -webkit-app-region: no-drag;
+  justify-self: center;
 }
 .mini-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mini-body-inner {
   flex: 1;
@@ -469,15 +472,52 @@ body.mini-body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 0 14px 14px;
+  gap: 8px;
+  padding: 0 12px 12px;
 }
-.mini .dial {
-  --ts: 0.68;
+.mini-dial {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+.mini-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mini-dial-face {
+  fill: color-mix(in srgb, var(--mine-box), #fff 6%);
+}
+.mini-dot {
+  fill: color-mix(in srgb, var(--mine-text), transparent 82%);
+}
+.mini-dot.lit {
+  fill: var(--mine-ring);
+}
+.mini-reading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 24px;
+  gap: 2px;
+}
+.mini-num {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.mini-unit {
+  font-size: 11px;
+  color: var(--text-2);
 }
 .mini .round-btn {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
+}
+.mini-status {
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

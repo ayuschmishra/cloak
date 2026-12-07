@@ -17,8 +17,8 @@ export function timerWindow(): TimerWindowBridge {
   if (bridged !== undefined) return bridged;
   return {
     keepOnTop: () => {
-      const w = 260;
-      const h = 250;
+      const w = 220;
+      const h = 196;
       const left = (window.screen.availWidth || 1280) - w - 16;
       window.open(
         `${window.location.pathname}${window.location.search}#mini`,
