@@ -51,5 +51,6 @@ for (const file of ['manifest.json', 'blocked.html', 'managed-schema.json']) {
   cpSync(join(SRC, file), join(OUT, file));
 }
 cpSync(join(SRC, 'icons'), join(OUT, 'icons'), { recursive: true });
+cpSync(join(SRC, 'fonts'), join(OUT, 'fonts'), { recursive: true });
 
 console.log(`extension bundle written to ${OUT}`);
