@@ -18,6 +18,7 @@ import { Slider, Toggle } from '../components/editors.js';
 import { Icon } from '../components/Icon.js';
 import type { CoreClient } from '../core/CoreClient.js';
 import { humanDuration, minuteOfDayLabel } from '../core/format.js';
+import { blocksEverything } from '../core/blockEntries.js';
 
 type Open =
   | { readonly kind: 'edit'; readonly id: string; readonly tab?: EditorTab }
@@ -523,7 +524,7 @@ function BreaksForm({
 const LEVEL_TEXT: Record<LockdownLevel, string> = {
   light: 'Blocks the websites you list. Apps are left alone.',
   strict:
-    'Blocks every website not in Website Exceptions, closes blocked apps, and blocks Task Manager, the clock and account settings, and the installer.',
+    'Blocks the websites you list, closes blocked apps, and blocks Task Manager, the clock and account settings, and the installer.',
   maximum: 'Everything in Strict, plus blocking VPNs and proxies.',
 };
 
@@ -549,13 +550,7 @@ function LockdownForm({
               checked={policy.lockdown === l}
               disabled={locked}
               onChange={() =>
-                onPatch((p) => ({
-                  ...p,
-                  lockdown: l,
-                  websites: capabilitiesFor(l).websiteAllowlist
-                    ? { ...p.websites, defaultAction: 'block' }
-                    : p.websites,
-                }))
+                onPatch((p) => ({ ...p, lockdown: l }))
               }
             />
             <span className="ct-level-name">{LEVEL_NAME[l]}</span>
@@ -564,7 +559,10 @@ function LockdownForm({
         ))}
       </div>
       <ul className="ct-guards">
-        <Guard on={caps.websiteAllowlist} label="Every website not excepted is blocked" />
+        <Guard
+          on={caps.websiteAllowlist && blocksEverything(policy.websites)}
+          label="Every website not excepted is blocked (add *.* to turn on)"
+        />
         <Guard on={caps.appTermination} label="Blocked apps are closed" />
         <Guard on={caps.firewallRules} label="Per-app firewall rules" />
         <Guard on={caps.dnsLock} label="DNS pinned, DNS-over-HTTPS blocked" />

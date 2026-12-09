@@ -1501,14 +1501,15 @@ describe('the block editor', () => {
     expect(within(dialog).queryByText(/can’t open/)).toBeNull();
   });
 
-  it('cannot remove the entire internet at an allowlist level', async () => {
-    // Study is Strict, which always blocks every site not excepted.
+  it('can remove the entire internet even at Strict', async () => {
+    // *.* is always the user's own choice, never pinned by the lockdown level.
     const { user } = await renderApp();
     const dialog = await openEditor(user);
     await user.click(within(dialog).getByRole('option', { name: '*.*' }));
-    expect(
-      within(dialog).getByRole('button', { name: 'Remove selected' }),
-    ).toBeDisabled();
+    const remove = within(dialog).getByRole('button', { name: 'Remove selected' });
+    expect(remove).toBeEnabled();
+    await user.click(remove);
+    expect(within(dialog).queryByRole('option', { name: '*.*' })).toBeNull();
   });
 
   it('imports a plain-text list into Websites, and says what it skipped', async () => {

@@ -91,11 +91,11 @@ describe('export and import', () => {
         policy: {
           ...STUDY_POLICY,
           lockdown: 'strict',
-          websites: { ...STUDY_POLICY.websites, defaultAction: 'allow' },
+          websites: { ...STUDY_POLICY.websites, deny: ['not a domain'] },
         },
       },
     });
-    expect(() => importProfile(text)).toThrow(/defaultAction/);
+    expect(() => importProfile(text)).toThrow(/not a domain/);
   });
 
   it('strips an emergency block instead of carrying it through', () => {

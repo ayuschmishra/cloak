@@ -50,15 +50,32 @@ export function planFor(
   blockYouTubeOutright = false,
   blockWebsitesOutright = false,
 ): EnforcementPlan {
+  const levelCaps = capabilitiesFor(policy.lockdown);
   return {
     policy,
     sessionId,
-    capabilities: capabilitiesFor(policy.lockdown),
+    capabilities: {
+      ...levelCaps,
+      // Blocking every site not excepted is the user's choice (`*.*`, or the
+      // default action set to block), never something a lockdown level turns
+      // on by itself. The level decides how hard the block is held.
+      websiteAllowlist: levelCaps.websiteAllowlist && blocksEverySite(policy.websites),
+    },
     websites: CompiledWebsitePolicy.compile(policy.websites),
     apps: CompiledAppPolicy.compile(policy.apps),
     blockYouTubeOutright,
     blockWebsitesOutright,
   };
+}
+
+/** True when the policy blocks every site that is not an exception. */
+export function blocksEverySite(websites: WebsitePolicy): boolean {
+  return (
+    websites.defaultAction === 'block' ||
+    websites.urlRules.some(
+      (r) => r.action === 'deny' && (r.pattern === '*.*' || r.pattern === '*'),
+    )
+  );
 }
 
 /**
