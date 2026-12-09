@@ -33,6 +33,7 @@ import { stripCloakBlock, extractCloakBlock } from '../enforce/hosts.js';
 import { GROUP } from '../enforce/firewall.js';
 import { DNS_ADAPTER } from '../enforce/dns.js';
 import { INCOGNITO_ADAPTER, IncognitoEnforcer } from '../enforce/incognito.js';
+import { HARDENING_ADAPTER, HardeningEnforcer } from '../enforce/hardening.js';
 import type { CommandRunner, FileStore } from '../enforce/ports.js';
 
 export type StepStatus = 'clean' | 'repaired' | 'failed' | 'needs-attention';
@@ -78,6 +79,11 @@ const PRIVATE_BROWSING_MANUAL =
   "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name InPrivateModeAvailability ; " +
   "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome' -Name IncognitoModeAvailability ; " +
   "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name IncognitoModeAvailability";
+
+const HARDENING_MANUAL =
+  'In PowerShell: ' +
+  "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name DisableTaskMgr ; " +
+  "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name SettingsPageVisibility";
 
 const DNS_MANUAL =
   'Settings → Network & Internet → your adapter → Edit DNS settings → Automatic (DHCP). ' +
@@ -128,6 +134,16 @@ export async function recover(options: RecoveryOptions): Promise<RecoveryReport>
       runner,
       journal,
       outstandingInJournal: outstanding.some((r) => r.adapter === INCOGNITO_ADAPTER),
+      journalFound,
+      touched,
+      dryRun,
+    }),
+    await hardeningStep({
+      runner,
+      files,
+      journal,
+      tempDir: dataDir,
+      outstandingInJournal: outstanding.some((r) => r.adapter === HARDENING_ADAPTER),
       journalFound,
       touched,
       dryRun,
@@ -408,6 +424,60 @@ async function privateBrowsingStep(ctx: {
       detail: message(err),
       manual: PRIVATE_BROWSING_MANUAL,
     };
+  }
+}
+
+/**
+ * Task Manager and the hidden Settings pages, put back from the journal.
+ *
+ * Like private browsing, these are registry values with no marker saying
+ * Cloak wrote them, so without the journal this reports rather than guesses.
+ */
+async function hardeningStep(ctx: {
+  runner: CommandRunner;
+  files: FileStore;
+  journal: EnforcementJournal;
+  tempDir: string;
+  outstandingInJournal: boolean;
+  journalFound: boolean;
+  touched: boolean;
+  dryRun: boolean;
+}): Promise<RecoveryStep> {
+  const name = 'Task Manager and Settings pages';
+  if (!ctx.outstandingInJournal) {
+    if (!ctx.journalFound && ctx.touched) {
+      return {
+        name,
+        status: 'needs-attention',
+        detail:
+          'no journal, so Cloak cannot tell whether it blocked Task Manager. ' +
+          'If Task Manager will not open, remove the policy values by hand.',
+        manual: HARDENING_MANUAL,
+      };
+    }
+    return { name, status: 'clean', detail: 'the journal records no outstanding change' };
+  }
+  if (ctx.dryRun) {
+    return {
+      name,
+      status: 'needs-attention',
+      detail: 'would put Task Manager and the Settings pages back as the journal records them',
+    };
+  }
+  try {
+    await new HardeningEnforcer({
+      runner: ctx.runner,
+      files: ctx.files,
+      journal: ctx.journal,
+      tempDir: ctx.tempDir,
+    }).restore();
+    return {
+      name,
+      status: 'repaired',
+      detail: 'Task Manager and the Settings pages put back as they were before the session',
+    };
+  } catch (err) {
+    return { name, status: 'failed', detail: message(err), manual: HARDENING_MANUAL };
   }
 }
 

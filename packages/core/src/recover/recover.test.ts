@@ -84,6 +84,24 @@ describe('with the journal intact', () => {
     ]);
   });
 
+  it('unblocks Task Manager from the journal', async () => {
+    const key =
+      'HKU\\S-1-5-21-1-2-3-1001\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System';
+    new EnforcementJournal(files, JOURNAL, () => 1).begin({
+      adapter: 'hardening',
+      sessionId: 'sess-1',
+      data: {
+        sid: 'S-1-5-21-1-2-3-1001',
+        priorTaskMgr: { key, value: 'DisableTaskMgr', data: null, type: null },
+        priorSettingsVisibility: null,
+        priorPrivilege: null,
+      },
+    });
+    const report = await run();
+    expect(stepFor(report, 'Task Manager and Settings pages')?.status).toBe('repaired');
+    expect(runner.matching('reg delete')).toEqual([`reg delete ${key} /v DisableTaskMgr /f`]);
+  });
+
   it('reports private browsing as clean when the journal records no change', async () => {
     expect(stepFor(await run(), 'private browsing')?.status).toBe('clean');
   });

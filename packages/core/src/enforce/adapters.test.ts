@@ -228,6 +228,24 @@ describe('the DNS lock', () => {
     ]);
   });
 
+  it('keeps the pre-session servers when the session re-applies mid-way', async () => {
+    // A re-apply used to read back the pinned resolver as "before", so the
+    // restore left every adapter pinned to it.
+    const e = dns();
+    await e.apply(plan(DEEP_WORK_POLICY));
+    runner.reply('show dnsservers', {
+      stdout: 'Statically Configured DNS Servers: 1.1.1.1\n',
+    });
+    await e.apply(plan(DEEP_WORK_POLICY));
+    expect(journal.outstandingFor('dns')?.data['priorDns']).toEqual([
+      { adapter: 'Wi-Fi', servers: ['10.0.0.1'] },
+      { adapter: 'Ethernet', servers: ['10.0.0.1'] },
+    ]);
+    runner.clear();
+    await e.restore();
+    expect(runner.matching('name=Wi-Fi source=static address=10.0.0.1')).toHaveLength(1);
+  });
+
   it('puts a static configuration back exactly as it was', async () => {
     const e = dns();
     await e.apply(plan(DEEP_WORK_POLICY));
