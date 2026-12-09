@@ -32,6 +32,7 @@ import { EnforcementJournal } from '../enforce/journal.js';
 import { stripCloakBlock, extractCloakBlock } from '../enforce/hosts.js';
 import { GROUP } from '../enforce/firewall.js';
 import { DNS_ADAPTER } from '../enforce/dns.js';
+import { INCOGNITO_ADAPTER, IncognitoEnforcer } from '../enforce/incognito.js';
 import type { CommandRunner, FileStore } from '../enforce/ports.js';
 
 export type StepStatus = 'clean' | 'repaired' | 'failed' | 'needs-attention';
@@ -71,6 +72,12 @@ const HOSTS_MANUAL =
 const FIREWALL_MANUAL =
   "In an administrator PowerShell: Remove-NetFirewallRule -Group 'Cloak' ; " +
   'Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Allow';
+
+const PRIVATE_BROWSING_MANUAL =
+  'In an administrator PowerShell: ' +
+  "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name InPrivateModeAvailability ; " +
+  "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome' -Name IncognitoModeAvailability ; " +
+  "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name IncognitoModeAvailability";
 
 const DNS_MANUAL =
   'Settings → Network & Internet → your adapter → Edit DNS settings → Automatic (DHCP). ' +
@@ -116,6 +123,14 @@ export async function recover(options: RecoveryOptions): Promise<RecoveryReport>
       outstandingInJournal: outstanding.some((r) => r.adapter === DNS_ADAPTER),
       journalFound,
       touched,
+    }),
+    await privateBrowsingStep({
+      runner,
+      journal,
+      outstandingInJournal: outstanding.some((r) => r.adapter === INCOGNITO_ADAPTER),
+      journalFound,
+      touched,
+      dryRun,
     }),
   ];
 
@@ -340,6 +355,60 @@ function dnsStep(ctx: {
       'the journal records an outstanding DNS change; restore it from the values in it',
     manual: DNS_MANUAL,
   };
+}
+
+/**
+ * Private browsing (VM finding B42), which, unlike DNS, the journal can put
+ * back exactly: it holds each policy value as it was before the block.
+ *
+ * This step must run before the journal is cleared below, or the record of
+ * those values would be lost and private browsing left switched off.
+ */
+async function privateBrowsingStep(ctx: {
+  runner: CommandRunner;
+  journal: EnforcementJournal;
+  outstandingInJournal: boolean;
+  journalFound: boolean;
+  touched: boolean;
+  dryRun: boolean;
+}): Promise<RecoveryStep> {
+  const name = 'private browsing';
+  if (!ctx.outstandingInJournal) {
+    if (!ctx.journalFound && ctx.touched) {
+      return {
+        name,
+        status: 'needs-attention',
+        detail:
+          'no journal, so Cloak cannot tell whether it turned private browsing off. ' +
+          'If InPrivate or Incognito is unavailable, remove the policy values by hand.',
+        manual: PRIVATE_BROWSING_MANUAL,
+      };
+    }
+    return { name, status: 'clean', detail: 'the journal records no outstanding change' };
+  }
+  if (ctx.dryRun) {
+    return {
+      name,
+      status: 'needs-attention',
+      detail:
+        'would put the private-browsing policy values back as the journal records them',
+    };
+  }
+  try {
+    await new IncognitoEnforcer({ runner: ctx.runner, journal: ctx.journal }).restore();
+    return {
+      name,
+      status: 'repaired',
+      detail: 'private-browsing policy values put back as they were before the block',
+    };
+  } catch (err) {
+    return {
+      name,
+      status: 'failed',
+      detail: message(err),
+      manual: PRIVATE_BROWSING_MANUAL,
+    };
+  }
 }
 
 /** How many lines of the journal are entries this tool can act on. */

@@ -136,6 +136,14 @@ export interface DaemonOptions {
    */
   readonly browserGuard?: BrowserGuard | undefined;
   /**
+   * The enforcer turns private browsing off during allowlist blocks
+   * (`enforce/incognito.ts`, VM finding B42), so incognito windows can't
+   * exist and the extension not being allowed in them is no gap. True only
+   * when the enforcer really carries that layer; a test or a build without
+   * it must leave this unset, or incognito would be treated as covered.
+   */
+  readonly privateBrowsingOffDuringAllowlist?: boolean | undefined;
+  /**
    * The key store, overridable for tests.
    *
    * Left unset in production, where `KeyStore` reads the real platform and
@@ -214,6 +222,7 @@ export class Daemon {
   readonly #foreground: DaemonOptions['foreground'];
   readonly #foregroundMs: number;
   readonly #browserGuard: BrowserGuard | undefined;
+  readonly #privateBrowsingOffDuringAllowlist: boolean;
   readonly #keyStoreOverride: KeyStore | undefined;
   #unsupportedBrowserSeen = false;
   readonly #scheduleMs: number;
@@ -261,6 +270,8 @@ export class Daemon {
     this.#foreground = options.foreground;
     this.#foregroundMs = options.foregroundMs ?? 2_000;
     this.#browserGuard = options.browserGuard;
+    this.#privateBrowsingOffDuringAllowlist =
+      options.privateBrowsingOffDuringAllowlist === true;
     this.#keyStoreOverride = options.keyStore;
     this.#scheduleMs = options.scheduleMs ?? 15_000;
     this.#interactiveSessions = options.interactiveSessions;
@@ -426,6 +437,7 @@ export class Daemon {
       : null;
     this.#bridge = bridge;
 
+    const privateBrowsingOff = this.#privateBrowsingOffDuringAllowlist;
     const engine = new SessionEngine({
       ...this.#clocks,
       store,
@@ -438,7 +450,9 @@ export class Daemon {
       resetStatus: () => reset.status(),
       filterLastSeen: () => bridge?.lastSeenMonotonic ?? null,
       unsupportedBrowserRunning: () => this.#unsupportedBrowserSeen,
-      incognitoAllowed: () => bridge?.incognitoAllowed ?? null,
+      incognitoAllowed: privateBrowsingOff
+        ? (): boolean => true
+        : (): boolean | null => bridge?.incognitoAllowed ?? null,
       onStopCodeChanged: (stored: StoredStopCode | null) => {
         settings.save({ schemaVersion: 1, stopCode: stored });
       },

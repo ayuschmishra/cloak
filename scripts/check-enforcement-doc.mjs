@@ -108,10 +108,11 @@ const windows = read('packages', 'core', 'src', 'enforce', 'windows.ts');
 const order = /new CompositeEnforcer\(\[([^\]]+)\]\)/
   .exec(windows)?.[1]
   .split(',')
-  .map((s) => s.trim());
+  .map((s) => s.trim())
+  .filter((s) => s !== '');
 must('could not read the enforcer order out of windows.ts', order !== undefined);
 if (order !== undefined) {
-  const rows = [...doc.matchAll(/^\|\s*(\d)\s*\|\s*`([a-z]+)`/gm)].map((m) => m[2]);
+  const rows = [...doc.matchAll(/^\|\s*(\d)\s*\|\s*`([a-zA-Z]+)`/gm)].map((m) => m[2]);
   const expected = order.map((n) => (n === 'processes' ? 'process' : n));
   must(
     `the document lists the layers as ${rows.join(' → ')} but they are applied ${expected.join(' → ')}`,

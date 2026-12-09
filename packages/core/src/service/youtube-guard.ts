@@ -1,5 +1,10 @@
 import type { Policy, YouTubePolicy } from '@cloak/shared';
-import { capabilitiesFor, isAtLeast } from '@cloak/shared';
+import {
+  capabilitiesFor,
+  isAtLeast,
+  WEBSITE_FILTER_UNHEARD_MS,
+  YOUTUBE_FILTER_UNHEARD_MS,
+} from '@cloak/shared';
 
 /**
  * Whether the browser extension is actually filtering, and what to do when it
@@ -41,7 +46,7 @@ import { capabilitiesFor, isAtLeast } from '@cloak/shared';
  */
 
 /** How long the filter may go unheard from before it counts as gone. */
-export const FILTER_TIMEOUT_MS = 30_000;
+export const FILTER_TIMEOUT_MS = YOUTUBE_FILTER_UNHEARD_MS;
 
 export interface FilterStatus {
   /** The profile turned the Fortress on. */
@@ -134,13 +139,11 @@ export function fortressWanted(youtube: YouTubePolicy): boolean {
 
 /**
  * How long the filter may go unheard from before the website side counts it
- * as gone. Longer than YouTube's `FILTER_TIMEOUT_MS`: this is the plan's own
- * number (parity plan phase 11b, "filter unheard from for 60s"), chosen
- * separately because losing website filtering is losing the mechanism an
- * allowlist session is defined by, which earns a slightly more patient wait
- * before the hosts layer takes over than a single togglable feature does.
+ * as gone. Two minutes, the same as YouTube's: a shorter wait closed idle
+ * browsers whose extension was fine but asleep (VM finding B39). The value
+ * lives in `@cloak/shared` so the extension's alarm and this stay in step.
  */
-export const WEBSITE_FILTER_TIMEOUT_MS = 60_000;
+export const WEBSITE_FILTER_TIMEOUT_MS = WEBSITE_FILTER_UNHEARD_MS;
 
 export interface WebsiteFilterStatus {
   /** The lockdown level itself promises an allowlist (Strict and above). */

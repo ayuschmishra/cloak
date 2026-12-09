@@ -59,4 +59,15 @@ describe('resolveInteractiveUser', () => {
     expect(runner.calls).toHaveLength(1);
     expect(runner.calls[0]?.command).toBe('powershell');
   });
+
+  it('asks for the console user before the explorer.exe owner (B37)', async () => {
+    // Two accounts signed in: the first explorer.exe may be the background one.
+    const runner = new FakeCommandRunner();
+    await resolveInteractiveUser(runner);
+    const script = runner.calls[0]?.args.at(-1) ?? '';
+    const consoleAt = script.indexOf('Win32_ComputerSystem');
+    const explorerAt = script.indexOf('explorer.exe');
+    expect(consoleAt).toBeGreaterThanOrEqual(0);
+    expect(explorerAt).toBeGreaterThan(consoleAt);
+  });
 });

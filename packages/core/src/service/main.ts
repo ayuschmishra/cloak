@@ -52,6 +52,12 @@ const daemon = new Daemon({
         sweeper: enforcement.sweeper,
         foreground: enforcement.foreground,
         interactiveSessions: enforcement.interactiveSessions,
+        // Without this the service never closes a browser during an allowlist
+        // block, however long its extension stays silent (VM finding B41).
+        browserGuard: enforcement.browserGuard,
+        // The stack's incognito layer turns private browsing off during
+        // allowlist blocks, so Edge isn't closed for InPrivate (B42).
+        privateBrowsingOffDuringAllowlist: true,
       }),
   onLog: log,
 });

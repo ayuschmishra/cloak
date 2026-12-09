@@ -23,7 +23,7 @@ you one, and any that claims to is lying.
 
 ---
 
-## The five layers
+## The seven layers
 
 Cloak applies its layers in this order, and rolls them back in the reverse:
 
@@ -32,8 +32,10 @@ Cloak applies its layers in this order, and rolls them back in the reverse:
 | 1 | `hosts` | whole domain names | every level |
 | 2 | `firewall` | programs | Strict and above |
 | 3 | `dns` | resolvers and browser DoH settings | Strict and above |
-| 4 | `process` | running applications | Strict and above |
-| 5 | `hardening` | Task Manager, the installer/uninstaller, time and account settings | Strict and above |
+| 4 | `incognito` | private browsing in Edge, Chrome and Brave | allowlist blocks (Strict and above) |
+| 5 | `process` | running applications | Strict and above |
+| 6 | `hardening` | Task Manager, the installer/uninstaller, time and account settings | Strict and above |
+| 7 | `windowGuard` | single windows, by title or block action | when a profile uses title rules or "minimise" |
 
 Every layer that changes something persistent writes an undo record to
 `enforcement.journal` **before** it touches the machine (design rule R3). That
@@ -109,7 +111,22 @@ entirely, which several browsers do by default.
 
 **Cannot:** block anything by itself. This layer only makes layer 1 hold.
 
-### 4. Processes — closing what is running
+### 4. Private browsing — off during allowlist blocks
+
+During an allowlist block, Cloak sets each vendor's documented policy value
+(`InPrivateModeAvailability = 1` for Edge, `IncognitoModeAvailability = 1` for
+Chrome and Brave) so private windows can't be opened. The values found before
+are journalled first and put back when the block ends, on a break that drops the
+allowlist, or by `cloak-recover`.
+
+**Why:** an allowlist block depends on the extension seeing every window, and
+the extension only runs in a private window if you allowed it there. Without
+this layer, Cloak's only option was to keep closing the browser.
+
+**Cannot:** reach Firefox, whose private windows the extension doesn't cover
+either; Firefox is treated as an unsupported browser during allowlist blocks.
+
+### 5. Processes — closing what is running
 
 Polls for running applications the policy does not allow and asks them to close
 before forcing it, so an editor can prompt about unsaved work. Never touches a
@@ -123,10 +140,10 @@ enumerate everything installed on your machine. It acts on the names in your
 policy and on nothing else, so an app you did not list is an app that keeps
 running.
 
-### 5. Hard lockdown — Task Manager, the installer, time and account settings
+### 6. Hard lockdown — Task Manager, the installer, time and account settings
 
 **Status: five blocks, each a documented, reversible Windows mechanism, each
-switched on at Strict and above.** Unlike the four layers above, this one is not
+switched on at Strict and above.** Unlike the layers above, this one is not
 about your policy's websites or applications — it closes the specific tools
 someone could otherwise use to undo a session from underneath it.
 
@@ -149,17 +166,25 @@ Administrators group rather than directly — which is most single-user admin
 installs — because Windows grants that privilege to the group, not the account,
 and there is no supported mechanism to override a group grant for one member.
 
-### 6. The browser extension — the only URL-level layer
+### 7. Window guard — one window, not the whole program
 
-**Status: built for YouTube, not yet distributed.** The extension package exists
-and enforces the YouTube Fortress, but the list of extension IDs the service
-trusts (`CLOAK_EXTENSION_IDS`) is **empty**, so nothing is installed in a browser
-today and this layer is currently doing nothing on your machine.
+Minimises a blocked app's window when a profile's block action is "minimise",
+and closes a single window whose title matches a title rule with a polite
+`WM_CLOSE`. It never touches a protected process and spawns nothing when a
+session has neither.
+
+### The browser extension — the only URL-level layer
+
+**Status: distributed, with one trusted extension ID.** The installer writes the
+managed-storage bridge policy for Chrome and Edge; you load the extension
+yourself (it is not force-installed). It filters only while a block is running.
 
 This is the layer that can see a full URL, and therefore the only one that can
 do real allow-listing, per-page rules, or "this channel but not that one". It
-covers the browsers it is installed in and nothing else. Extending it from
-YouTube to the whole website policy is the next piece of work.
+covers the browsers it is installed in and nothing else. It checks in with the
+service every 30 seconds; if the service hears nothing for 2 minutes during an
+allowlist block, it closes the browser (the hosts file keeps sinking what it
+can either way).
 
 ---
 

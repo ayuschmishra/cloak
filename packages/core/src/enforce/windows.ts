@@ -7,11 +7,13 @@ import { EnforcementJournal } from './journal.js';
 import { HostsEnforcer } from './hosts.js';
 import { FirewallEnforcer } from './firewall.js';
 import { DnsEnforcer } from './dns.js';
+import { IncognitoEnforcer } from './incognito.js';
 import { ProcessEnforcer, type RunningProcess } from './process.js';
 import { HardeningEnforcer } from './hardening.js';
 import { ForegroundTracker } from './foreground.js';
 import { InteractiveSessionProbe } from './interactive-sessions.js';
 import { WindowGuard } from './window-guard.js';
+import { BrowserGuard } from '../service/browser-guard.js';
 
 /**
  * Assembles the Windows enforcement stack.
@@ -38,6 +40,8 @@ export interface WindowsEnforcement {
   readonly hosts: HostsEnforcer;
   readonly firewall: FirewallEnforcer;
   readonly dns: DnsEnforcer;
+  /** Private browsing off during allowlist blocks (VM finding B42). */
+  readonly incognito: IncognitoEnforcer;
   readonly processes: ProcessEnforcer;
   readonly hardening: HardeningEnforcer;
   /**
@@ -56,6 +60,13 @@ export interface WindowsEnforcement {
   readonly foreground: ForegroundTracker;
   /** Minimises or closes windows by title or action (parity plan phase 15). */
   readonly windowGuard: WindowGuard;
+  /**
+   * Closes a browser that can't be policed during an allowlist block (no
+   * extension heard from, or a browser Cloak has no extension for). Without
+   * it the daemon has no second line behind the hosts file, and allowlist
+   * blocks are open to any browser (VM finding B41).
+   */
+  readonly browserGuard: BrowserGuard;
   /**
    * Which sessions have a desktop signed in, for starting a session at sign-in
    * or wake. Reads the process list and changes nothing — not an enforcer.
@@ -83,6 +94,7 @@ export function createWindowsEnforcement(
   });
   const firewall = new FirewallEnforcer({ runner, journal });
   const dns = new DnsEnforcer({ runner, journal });
+  const incognito = new IncognitoEnforcer({ runner, journal });
   const processes = new ProcessEnforcer({ runner, onBlocked: options.onBlockedProcess });
   const hardening = new HardeningEnforcer({
     runner,
@@ -94,6 +106,7 @@ export function createWindowsEnforcement(
   const foreground = new ForegroundTracker({ runner });
   const desktops = new InteractiveSessionProbe({ runner });
   const windowGuard = new WindowGuard({ runner, onActed: options.onBlockedProcess });
+  const browserGuard = new BrowserGuard({ runner });
 
   return {
     // The window guard is last, after the process sweeper: both act on what is
@@ -103,6 +116,7 @@ export function createWindowsEnforcement(
       hosts,
       firewall,
       dns,
+      incognito,
       processes,
       hardening,
       windowGuard,
@@ -111,6 +125,7 @@ export function createWindowsEnforcement(
     hosts,
     firewall,
     dns,
+    incognito,
     processes,
     hardening,
     sweeper: {
@@ -122,6 +137,7 @@ export function createWindowsEnforcement(
     },
     foreground,
     windowGuard,
+    browserGuard,
     interactiveSessions: () => desktops.sessions(),
   };
 }
@@ -146,6 +162,7 @@ export async function restoreFromJournal(
     [enforcement.hosts.name, enforcement.hosts],
     [enforcement.firewall.name, enforcement.firewall],
     [enforcement.dns.name, enforcement.dns],
+    [enforcement.incognito.name, enforcement.incognito],
     [enforcement.processes.name, enforcement.processes],
     [enforcement.hardening.name, enforcement.hardening],
   ]);
