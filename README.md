@@ -262,12 +262,12 @@ Requires Windows 10/11, [Node.js](https://nodejs.org) 20.11 or later, and Git.
 ```powershell
 git clone https://github.com/ayuschmishra/cloak.git
 cd cloak
-npm install
-npm run build
-npm run build:sea
-npm -w @cloak/ui run build
-npm -w @cloak/ui run dist:win
+npm ci
+npm run dist:win
 ```
+
+`npm run dist:win` runs every step in order: the TypeScript build, the service executables, the
+installer's setup scripts, the extension, the interface, and finally the installer itself.
 
 The installer is written to `packages\ui\release\Cloak Setup <version>.exe`.
 

@@ -131,10 +131,18 @@ preview).
 On Windows:
 
 ```powershell
-npm run build
+npm run dist:win   # runs all of the steps below, in order
+```
+
+Step by step, if you need one part on its own:
+
+```powershell
+npm run build                   # TypeScript
 npm run build:sea               # standalone service, watchdog and recovery executables
+npm run build:install-helpers   # main-install.js / main-uninstall.js, run by the installer
+npm run build:extension         # the browser extension
 npm -w @cloak/ui run build      # electron-vite production build
-npm -w @cloak/ui run dist:win   # electron-builder → NSIS installer
+npm -w @cloak/ui run dist:win   # electron-builder → NSIS installer (refuses if a step above was skipped)
 ```
 
 Output: `packages\ui\release\Cloak Setup <version>.exe` (plus `win-unpacked\`).
