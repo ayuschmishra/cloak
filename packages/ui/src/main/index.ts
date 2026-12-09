@@ -1,6 +1,6 @@
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -32,6 +32,11 @@ import {
 import { Notifier, type Notice } from './notices.js';
 import { ServiceLink, coreEntryPoint, type ConnectionState } from './service.js';
 import { SettingsFile } from './settings-file.js';
+import {
+  SHOW_REQUEST_FILE,
+  otherInstanceRunning,
+  showRequestPath,
+} from './show-request.js';
 import { SignInTask, type RunResult } from './sign-in-task.js';
 
 /**
@@ -89,7 +94,45 @@ function isElevated(): boolean {
   );
 }
 
-const relaunchingElevated = !isDev && process.platform === 'win32' && !isElevated();
+/**
+ * A double-click while Cloak is already open: ask the running copy to show its
+ * window instead of prompting for elevation again (see show-request.ts).
+ *
+ * Returns true once the running copy has picked the request up. If nothing
+ * picks it up within a few seconds the request is withdrawn and this launch
+ * carries on as a normal first start.
+ */
+function handedToRunningInstance(): boolean {
+  if (!otherInstanceRunning(process.execPath, process.pid)) return false;
+  const request = showRequestPath(app.getPath('userData'));
+  try {
+    mkdirSync(app.getPath('userData'), { recursive: true });
+    writeFileSync(request, 'show');
+  } catch {
+    return false;
+  }
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  for (let waited = 0; waited < 4000; waited += 100) {
+    if (!existsSync(request)) return true;
+    Atomics.wait(pause, 0, 0, 100);
+  }
+  try {
+    unlinkSync(request);
+  } catch {
+    // Already gone: the running copy took it at the last moment.
+    return true;
+  }
+  return false;
+}
+
+const needsElevation = !isDev && process.platform === 'win32' && !isElevated();
+const handedOff =
+  needsElevation &&
+  !process.argv.includes(START_IN_TRAY_FLAG) &&
+  handedToRunningInstance();
+if (handedOff) app.exit(0);
+
+const relaunchingElevated = needsElevation && !handedOff;
 if (relaunchingElevated) {
   const quote = (v: string): string => `'${v.replace(/'/g, "''")}'`;
   const forwarded = process.argv.slice(1);
@@ -111,8 +154,8 @@ if (relaunchingElevated) {
 }
 
 // Only one Cloak window. A second instance focuses the first.
-if (!relaunchingElevated && !app.requestSingleInstanceLock()) {
-  app.quit();
+if (!needsElevation && !app.requestSingleInstanceLock()) {
+  app.exit(0);
 }
 
 // Windows attributes a toast to an app by this id, and drops toasts from a
@@ -265,7 +308,7 @@ function closeMiniTimer(): void {
 function createTray(): Tray {
   // 16px is what the Windows notification area actually draws.
   const t = new Tray(appIcon().resize({ width: 16, height: 16 }));
-  t.on('double-click', () => window?.show());
+  t.on('double-click', bringForward);
   return t;
 }
 
@@ -335,12 +378,12 @@ function refreshTray(): void {
                 reset.kind === 'running'
                   ? `48-hour reset — ${humanLeft(reset.progress.remainingMs)} left`
                   : '48-hour reset — ready to finish',
-              click: () => window?.show(),
+              click: bringForward,
             },
             { type: 'separator' as const },
           ]
         : []),
-      { label: 'Open Cloak', click: () => window?.show() },
+      { label: 'Open Cloak', click: bringForward },
       {
         label: 'Close the Cloak window',
         // Named for what it does. "Quit" implied the session went with it, and
@@ -592,9 +635,10 @@ app.whenReady().then(
   () => {
     // app.exit() above ends the process; belt and braces so a non-elevated
     // instance can never open a window that cannot reach the key.
-    if (relaunchingElevated) return;
+    if (needsElevation) return;
     window = createWindow();
     tray = createTray();
+    watchShowRequests();
 
     link = new ServiceLink({
       // Only a development build starts a service. In production one is
@@ -690,12 +734,49 @@ app.whenReady().then(
   },
 );
 
+/** Brings the main window back from the tray, the taskbar or behind others. */
+function bringForward(): void {
+  if (window === null || window.isDestroyed()) {
+    window = createWindow();
+    return; // ready-to-show shows it
+  }
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+}
+
 app.on('second-instance', (_e, argv) => {
   // A sign-in launch finding Cloak already open has nothing to bring forward.
   if (argv.includes(START_IN_TRAY_FLAG)) return;
-  window?.show();
-  window?.focus();
+  bringForward();
 });
+
+/**
+ * Show requests from un-elevated launches (see show-request.ts). The file is
+ * removed as soon as it is seen, which is how the launcher knows it was heard.
+ */
+function watchShowRequests(): void {
+  const dir = app.getPath('userData');
+  const request = showRequestPath(dir);
+  const take = (): void => {
+    if (!existsSync(request)) return;
+    try {
+      unlinkSync(request);
+    } catch {
+      return;
+    }
+    bringForward();
+  };
+  try {
+    mkdirSync(dir, { recursive: true });
+    watch(dir, (_event, name) => {
+      if (name === null || name === SHOW_REQUEST_FILE) take();
+    }).unref();
+  } catch (err) {
+    console.error('Cloak could not watch for show requests:', err);
+  }
+  take();
+}
 
 // Deliberately not quitting on window-all-closed: the tray is the app's home.
 app.on('window-all-closed', () => {
