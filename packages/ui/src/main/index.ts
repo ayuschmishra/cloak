@@ -1,4 +1,4 @@
-import { execFile, spawn, spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -138,7 +138,13 @@ if (relaunchingElevated) {
   const forwarded = process.argv.slice(1);
   const argList =
     forwarded.length > 0 ? ` -ArgumentList ${forwarded.map(quote).join(',')}` : '';
-  spawn(
+  // Wait for the prompt to be answered instead of exiting at once. Windows
+  // only lets the UAC prompt come to the front for a process tied to the one
+  // the user just started; when this launcher exited first, a double-click
+  // from Explorer left the prompt hidden behind other windows (a flashing
+  // taskbar shield) and Cloak looked like it never opened. Start-Process
+  // returns as soon as the elevated copy has started, or the user said no.
+  spawnSync(
     'powershell.exe',
     [
       '-NoProfile',
@@ -148,8 +154,8 @@ if (relaunchingElevated) {
       '-Command',
       `Start-Process -FilePath ${quote(process.execPath)}${argList} -Verb RunAs`,
     ],
-    { detached: true, stdio: 'ignore', windowsHide: true },
-  ).unref();
+    { stdio: 'ignore', windowsHide: true, timeout: 5 * 60_000 },
+  );
   app.exit(0);
 }
 
@@ -742,7 +748,13 @@ function bringForward(): void {
   }
   if (window.isMinimized()) window.restore();
   window.show();
+  // Windows keeps a background process from taking the foreground, so a show
+  // asked for by another launch can open behind other windows. Briefly
+  // topmost lifts it above them; focus then lands on it.
+  window.setAlwaysOnTop(true);
+  window.moveTop();
   window.focus();
+  window.setAlwaysOnTop(false);
 }
 
 app.on('second-instance', (_e, argv) => {
