@@ -1,58 +1,259 @@
 <!doctype html>
-<meta charset="utf-8" />
-<title>Blocked by Cloak</title>
-<style>
-  :root {
-    color-scheme: light dark;
-  }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    font:
-      15px/1.6 system-ui,
-      -apple-system,
-      'Segoe UI',
-      sans-serif;
-    background: #f7f8fa;
-    color: #16181d;
-  }
-  @media (prefers-color-scheme: dark) {
-    body {
-      background: #14161a;
-      color: #e8eaee;
-    }
-  }
-  main {
-    max-width: 30rem;
-    padding: 2rem;
-    text-align: center;
-  }
-  h1 {
-    font-size: 1.35rem;
-    margin: 0 0 0.6rem;
-  }
-  p {
-    margin: 0 0 0.8rem;
-    color: #5b6270;
-  }
-  @media (prefers-color-scheme: dark) {
-    p {
-      color: #9aa2b1;
-    }
-  }
-  code {
-    font-size: 0.85em;
-    word-break: break-all;
-  }
-</style>
-<main>
-  <h1>Not part of this session</h1>
-  <p id="why">This page is outside the rules you set when the session started.</p>
-  <p><code id="target"></code></p>
-  <p>
-    Your session is still running. It will end on its own, or you can end it in Cloak.
-  </p>
-</main>
-<script type="module" src="blocked.js"></script>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Blocked by Cloak</title>
+    <style>
+      @font-face {
+        font-family: 'EB Garamond';
+        font-weight: 600;
+        src: url('fonts/eb-garamond-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Geist';
+        font-weight: 400;
+        src: url('fonts/geist-sans-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Geist';
+        font-weight: 600;
+        src: url('fonts/geist-sans-latin-600-normal.woff2') format('woff2');
+      }
+      /* The Cloak app's black, green and beige palette. */
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --ink: #ffffeb;
+        --muted: #b9c9b4;
+        --accent: #4fa23c;
+        --on-accent: #0a0a0a;
+        --chip: #0b2a25;
+        --cat: #ead9bf;
+        --eye: #15120e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px 24px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 Geist,
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(600px, 100%);
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'EB Garamond', Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(34px, 6.6vw, 54px);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+      .sub {
+        margin: 16px auto 0;
+        max-width: 44ch;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .sub b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .mascot {
+        width: min(230px, 60vw);
+        margin: 34px auto 26px;
+      }
+      .mascot svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .go {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 999px;
+        padding: 11px 24px;
+        width: min(360px, 100%);
+        background: var(--accent);
+        color: var(--on-accent);
+        cursor: pointer;
+      }
+      .go:hover {
+        filter: brightness(1.08);
+      }
+      .go:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .note {
+        display: inline-block;
+        margin: 0;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: var(--chip);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #body {
+        animation: bob 4.6s ease-in-out infinite;
+      }
+      #ground {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ground 4.6s ease-in-out infinite;
+      }
+      #eyes {
+        transition: transform 0.14s ease-out;
+      }
+      .eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 5.4s infinite;
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-9px);
+        }
+      }
+      @keyframes ground {
+        0%,
+        100% {
+          transform: scaleX(1);
+          opacity: 0.35;
+        }
+        50% {
+          transform: scaleX(0.86);
+          opacity: 0.22;
+        }
+      }
+      @keyframes blink {
+        0%,
+        93%,
+        100% {
+          transform: scaleY(1);
+        }
+        96% {
+          transform: scaleY(0.08);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #body,
+        #ground,
+        .eye {
+          animation: none;
+        }
+        #eyes {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You’re not allowed here.<br />Get some work done.</h1>
+      <p class="sub" id="sub">This page is blocked during your focus session.</p>
+      <div class="mascot" role="img" aria-label="Cloak's beige mascot, looking up at you">
+        <svg
+          id="mascot"
+          viewBox="0 0 200 200"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient
+              id="fur"
+              gradientUnits="userSpaceOnUse"
+              cx="76"
+              cy="56"
+              r="150"
+            >
+              <stop offset="0" stop-color="#f7f0e5" />
+              <stop offset="0.5" stop-color="#ead9bf" />
+              <stop offset="1" stop-color="#b9a284" />
+            </radialGradient>
+          </defs>
+          <ellipse
+            id="ground"
+            cx="100"
+            cy="186"
+            rx="58"
+            ry="8"
+            fill="#000"
+            opacity="0.35"
+          />
+          <g id="body">
+            <circle cx="100.00" cy="60.00" r="35" fill="url(#fur)" />
+            <circle cx="138.04" cy="87.64" r="33" fill="url(#fur)" />
+            <circle cx="123.51" cy="132.36" r="33" fill="url(#fur)" />
+            <circle cx="76.49" cy="132.36" r="33" fill="url(#fur)" />
+            <circle cx="61.96" cy="87.64" r="33" fill="url(#fur)" />
+            <circle cx="100" cy="100" r="44" fill="url(#fur)" />
+            <g id="eyes">
+              <g
+                transform="translate(2 -11) translate(100 98) scale(0.85) translate(-100 -98)"
+              >
+                <g transform="translate(-4 0) rotate(-9 88 98)">
+                  <rect
+                    class="eye"
+                    x="80"
+                    y="80"
+                    width="16"
+                    height="36"
+                    rx="8"
+                    fill="#15120e"
+                  />
+                </g>
+                <g transform="translate(4 0) rotate(-9 112 98)">
+                  <rect
+                    class="eye"
+                    x="104"
+                    y="80"
+                    width="16"
+                    height="36"
+                    rx="8"
+                    fill="#15120e"
+                  />
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="actions">
+        <button class="go" id="close" type="button">Close this tab</button>
+        <p class="note">
+          Your session is still running. It ends on its own, or you can end it in Cloak.
+        </p>
+      </div>
+    </main>
+    <script type="module" src="blocked.js"></script>
+  </body>
+</html>
