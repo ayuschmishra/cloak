@@ -288,6 +288,22 @@ describe('applying', () => {
     });
   });
 
+  it('keeps the pre-session defaults when the session re-applies mid-way', async () => {
+    // A re-apply used to read back Cloak's own default-deny as "before", so the
+    // restore left outbound traffic blocked after the session ended.
+    const e = enforcer();
+    await e.apply(plan(DEEP_WORK_POLICY));
+    runner.reply('Get-NetFirewallProfile', {
+      stdout: 'Domain=Block,Block\r\nPrivate=Block,Block\r\nPublic=Block,Block\r\n',
+    });
+    await e.apply(plan(DEEP_WORK_POLICY));
+    expect(journal.outstandingFor('firewall')?.data['priorProfiles']).toEqual({
+      Domain: { inbound: 'Block', outbound: 'Allow' },
+      Private: { inbound: 'Block', outbound: 'Allow' },
+      Public: { inbound: 'Block', outbound: 'Allow' },
+    });
+  });
+
   it('journals before it touches the firewall', async () => {
     const order: string[] = [];
     const watched = new FakeFileStore();

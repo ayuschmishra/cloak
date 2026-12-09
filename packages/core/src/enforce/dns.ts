@@ -116,13 +116,30 @@ export class DnsEnforcer implements Enforcer {
     }
 
     const adapters = await this.#listAdapters();
-    const priorDns: PriorAdapterDns[] = [];
+
+    // A re-apply (drift, a re-plan, a watchdog restart) keeps the record from
+    // the first apply. Re-reading now would capture the pinned resolver and the
+    // DoH-off policy Cloak itself set, and the restore would put those back.
+    // An adapter that appeared mid-session is read fresh, and only added if it
+    // is not already pinned.
+    const outstanding = this.#journal.outstandingFor(DNS_ADAPTER);
+    const keptDns = outstanding === null ? [] : readPriorDns(outstanding.data['priorDns']);
+    const priorDns: PriorAdapterDns[] = [...keptDns];
     for (const adapter of adapters) {
-      priorDns.push({ adapter, servers: await this.#readDns(adapter) });
+      if (keptDns.some((d) => d.adapter === adapter)) continue;
+      const servers = await this.#readDns(adapter);
+      if (outstanding !== null && servers !== null && servers.includes(this.#resolver)) {
+        continue;
+      }
+      priorDns.push({ adapter, servers });
     }
     const priorRegistry: PriorRegistryValue[] = [];
-    for (const policy of DOH_POLICY_KEYS) {
-      priorRegistry.push(await this.#readRegistry(policy.key, policy.value));
+    if (outstanding !== null) {
+      priorRegistry.push(...readPriorRegistry(outstanding.data['priorRegistry']));
+    } else {
+      for (const policy of DOH_POLICY_KEYS) {
+        priorRegistry.push(await this.#readRegistry(policy.key, policy.value));
+      }
     }
 
     // R3 again: everything needed to put this machine back goes to disk before a

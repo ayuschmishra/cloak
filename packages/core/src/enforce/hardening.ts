@@ -159,13 +159,27 @@ export class HardeningEnforcer implements Enforcer {
     // path in `checkHealth()` closes the gap without any special-casing here.
     if (user === null) return;
 
-    const priorTaskMgr = blockTaskManager
-      ? await this.#readRegistry(TASK_MGR_KEY(user.sid), TASK_MGR_VALUE)
-      : null;
+    // A re-apply (drift, a re-plan, a watchdog restart) keeps what the first
+    // apply recorded. Re-reading now would record `DisableTaskMgr = 1` — Cloak's
+    // own value — as "before", and the restore at the end of the session would
+    // leave Task Manager blocked. Only a piece the earlier record lacks is read.
+    const outstanding = this.#journal.outstandingFor(HARDENING_ADAPTER);
+    const kept = outstanding === null ? null : readJournalData(outstanding.data);
+    const sameUser = kept !== null && kept.sid === user.sid;
+
+    const priorTaskMgr =
+      sameUser && kept.priorTaskMgr !== null
+        ? kept.priorTaskMgr
+        : blockTaskManager
+          ? await this.#readRegistry(TASK_MGR_KEY(user.sid), TASK_MGR_VALUE)
+          : null;
     const wantsVisibility = blockTimeSettings || blockAccountSettings;
-    const priorSettingsVisibility = wantsVisibility
-      ? await this.#readRegistry(EXPLORER_POLICY_KEY(user.sid), SETTINGS_VISIBILITY_VALUE)
-      : null;
+    const priorSettingsVisibility =
+      sameUser && kept.priorSettingsVisibility !== null
+        ? kept.priorSettingsVisibility
+        : wantsVisibility
+          ? await this.#readRegistry(EXPLORER_POLICY_KEY(user.sid), SETTINGS_VISIBILITY_VALUE)
+          : null;
 
     // One export serves both the journal (does the SID already hold it?) and,
     // below, the edit itself — see `#exportUserRights`'s own comment for why
@@ -174,9 +188,12 @@ export class HardeningEnforcer implements Enforcer {
     const hadPrivilege =
       rightsBefore !== null &&
       readPrivilegeLine(rightsBefore, TIME_PRIVILEGE).includes(`*${user.sid}`);
-    const priorPrivilege = blockTimeSettings
-      ? { sid: user.sid, privilege: TIME_PRIVILEGE, hadIt: hadPrivilege }
-      : null;
+    const priorPrivilege =
+      sameUser && kept.priorPrivilege !== null
+        ? kept.priorPrivilege
+        : blockTimeSettings
+          ? { sid: user.sid, privilege: TIME_PRIVILEGE, hadIt: hadPrivilege }
+          : null;
 
     // R3: everything needed to put this machine back goes to disk before a
     // single setting changes.

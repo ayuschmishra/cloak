@@ -150,7 +150,15 @@ export class FirewallEnforcer implements Enforcer {
       return;
     }
 
-    const priorProfiles = await this.#readProfiles();
+    // A re-apply (drift, a re-plan, a watchdog restart) must keep the profile
+    // defaults from before Cloak, not re-read the ones Cloak itself set: the
+    // restore would otherwise "put back" default-deny and leave the machine
+    // offline after the session ends.
+    const outstanding = this.#journal.outstandingFor(FIREWALL_ADAPTER);
+    const priorProfiles =
+      outstanding !== null && outstanding.data['priorProfiles'] !== undefined
+        ? outstanding.data['priorProfiles']
+        : await this.#readProfiles();
 
     this.#journal.begin({
       adapter: FIREWALL_ADAPTER,

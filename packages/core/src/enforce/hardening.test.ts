@@ -174,6 +174,29 @@ describe('the Task Manager block', () => {
     expect(taskMgrWrite).toContain('/d 0x0');
   });
 
+  it('still unblocks Task Manager when the session re-applied mid-way', async () => {
+    // The 1-minute session that left Task Manager blocked: a health-tick
+    // re-apply read DisableTaskMgr = 1 (Cloak's own write) as the "before"
+    // value, and the restore faithfully put the block back.
+    const { runner, hardening, journal } = stack();
+    resolveOk(runner);
+    runner.reply('reg query', { code: 1, stdout: '', stderr: 'value not found' });
+    await hardening.apply(only({ blockTaskManager: true }));
+
+    runner.reply('reg query', {
+      code: 0,
+      stdout: '    DisableTaskMgr    REG_DWORD    0x1\r\n',
+    });
+    await hardening.apply(only({ blockTaskManager: true }));
+    expect(journal.outstanding()).toHaveLength(1);
+
+    runner.clear();
+    await hardening.restore();
+    const writes = regWrites(runner);
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toMatch(/^reg delete .* \/v DisableTaskMgr \/f$/);
+  });
+
   it('re-asserts on the next verify after the value is deleted by hand — exit test 7', async () => {
     const { runner, hardening } = stack();
     resolveOk(runner);
