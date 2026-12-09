@@ -52,7 +52,6 @@ const SETTINGS_TABS: readonly {
 }[] = [
   { value: 'preferences', label: 'Preferences', icon: 'settings' },
   { value: 'notifications', label: 'Notifications', icon: 'alarm' },
-  { value: 'stop-code', label: 'Stop code', icon: 'lock' },
   { value: 'recovery', label: 'Recovery', icon: 'alert' },
 ];
 
@@ -95,6 +94,8 @@ export function App({
   }, [shell]);
   const [screen, setScreen] = useState<ScreenId>('dashboard');
   const [state, setState] = useState<CoreState | null>(null);
+  /** A block the user just started, shown as on until the service answers. */
+  const [startingId, setStartingId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<readonly Profile[]>([]);
   const [blocked, setBlocked] = useState<readonly BlockedAttempt[]>([]);
   const [history, setHistory] = useState<readonly HistoryEntry[]>([]);
@@ -636,16 +637,30 @@ export function App({
   );
 
   const start = useCallback(
-    (profileId: string, minutes: number) => {
+    (profileId: string, minutes: number, passcode: string | null) => {
       const policy = profiles.find((p) => p.id === profileId)?.policy;
       if (policy === undefined) return;
       setQuickStartMinutes(null);
-      void core
-        .request('session.start', {
-          profileId,
-          policy,
-          origin: { kind: 'instant', durationMs: minutes * 60_000 },
-        })
+      // The switch turns on the moment the user commits, not when every
+      // enforcement layer has finished applying; it goes back off if the
+      // start is refused.
+      setStartingId(profileId);
+      const kind: StopCodeKind =
+        passcode !== null && /^\d+$/.test(passcode) ? 'pin' : 'passphrase';
+      void (
+        passcode === null
+          ? Promise.resolve()
+          : core
+              .request('settings.setStopCode', { code: passcode, kind })
+              .then(() => undefined)
+      )
+        .then(() =>
+          core.request('session.start', {
+            profileId,
+            policy,
+            origin: { kind: 'instant', durationMs: minutes * 60_000 },
+          }),
+        )
         .then(() => core.request('state.get', undefined))
         .then((s) => {
           setState(s);
@@ -653,7 +668,8 @@ export function App({
         })
         .catch((err: unknown) => {
           setToast(err instanceof Error ? err.message : 'Could not start the block.');
-        });
+        })
+        .finally(() => setStartingId(null));
     },
     [core, profiles],
   );
@@ -842,13 +858,10 @@ export function App({
               onExport={exportProfileFile}
               onImport={importProfileFile}
               onStart={start}
+              startingId={startingId}
               onStopRequest={() => setStopping(true)}
               onSaveSchedule={saveSchedule}
               onDeleteSchedule={deleteSchedule}
-              onSetStopCode={() => {
-                setSettingsTab('stop-code');
-                setScreen('settings');
-              }}
             />
           )}
 
