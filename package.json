@@ -74,6 +74,7 @@
     "build:sea": "node scripts/build-sea.mjs",
     "check:sea-binaries": "node scripts/check-sea-binaries.mjs",
     "build:install-helpers": "node scripts/build-install-helpers.mjs",
+    "dist:win": "npm run build && npm run build:sea && npm run build:install-helpers && npm run build:extension && npm -w @cloak/ui run build && npm -w @cloak/ui run dist:win",
     "package:extension": "node scripts/package-extension-for-store.mjs"
   },
   "devDependencies": {

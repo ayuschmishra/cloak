@@ -11,6 +11,7 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "test:e2e": "playwright test",
+    "predist:win": "node ../../scripts/check-install-helpers.mjs",
     "dist:win": "electron-builder --win",
     "dist:win:dir": "electron-builder --win --dir"
   },
