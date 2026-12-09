@@ -11,7 +11,15 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/dashboard.png" width="860" alt="Cloak dashboard during a locked session">
+  <a href="https://github.com/ayuschmishra/cloak/releases"><b>⬇ Download Cloak for Windows</b></a>
+  &nbsp;·&nbsp; <a href="#install">How to install</a>
+  &nbsp;·&nbsp; <a href="docs/media/cloak-demo.mp4">Watch the 1-minute demo</a>
+</p>
+
+<p align="center">
+  <a href="docs/media/cloak-demo.mp4">
+    <img src="docs/media/cloak-demo.webp" width="860" alt="A one-minute silent tour of Cloak: blocks, lockdown levels, starting a locked session, the stop code, focus sessions, statistics and settings">
+  </a>
 </p>
 
 ---
@@ -85,12 +93,22 @@ put your machine back by hand — even without Cloak installed. It's worth print
 
 ## Install
 
-> **Cloak has no public download yet.** Until a release is published on the
-> [Releases page](../../releases), the installer is built from this code — that takes about ten
-> minutes and is described under [Build the installer](#build-the-installer). If someone has
-> given you `Cloak Setup.exe`, use that.
+> **Cloak v0.1.0 is out as a pre-release.** It works and has been tested, and the final
+> round of checks on a clean Windows install is still running. Download it from the
+> [Releases page](https://github.com/ayuschmishra/cloak/releases). Pre-releases are listed
+> there but not in the repository's sidebar.
 
-1. Run **`Cloak Setup.exe`**. Windows will ask for permission — Cloak needs administrator rights
+**Download** from the [latest release](https://github.com/ayuschmishra/cloak/releases), under
+**Assets**:
+
+- **`Cloak-Setup-0.1.0.exe`**: the app. This is the one you need.
+- **`Cloak-Extension-1.0.1.zip`**: the browser extension for Chrome and Edge. It is optional,
+  but it is what lets Cloak allow single pages, filter YouTube and show its own blocked page.
+
+The installer isn't code-signed yet, so Windows SmartScreen may say it "protected your PC".
+Click **More info**, then **Run anyway**.
+
+1. Run **`Cloak-Setup-0.1.0.exe`**. Windows will ask for permission — Cloak needs administrator rights
    because blocking sites for the whole computer means editing system settings.
 2. Choose where to install and finish the wizard. Cloak starts and puts an icon in the system
    tray (by the clock).
@@ -98,6 +116,15 @@ put your machine back by hand — even without Cloak installed. It's worth print
 
 **To uninstall**, use *Settings → Apps → Cloak → Uninstall* like any other program. Uninstalling
 is refused while a session is locked; end the session first.
+
+**To add the browser extension** (Chrome or Edge, version 120 or later):
+
+1. Unzip `Cloak-Extension-1.0.1.zip` into a folder you'll keep. The browser loads it from there.
+2. Open `chrome://extensions` (or `edge://extensions`) and switch on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
+
+The extension only filters while a Cloak session is running. When it blocks a page, you'll see
+Cloak's mascot and a **Close this tab** button.
 
 ---
 
