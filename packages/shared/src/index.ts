@@ -27,6 +27,7 @@ export * from './types/activity.js';
 export * from './types/profile.js';
 export * from './types/decision.js';
 export * from './errors.js';
+export * from './extension-timing.js';
 
 // ipc contract
 export * from './ipc/contract.js';

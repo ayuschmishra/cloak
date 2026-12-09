@@ -41,7 +41,7 @@ await build({
   // opt-in at all. One format for every entry point is one fewer thing for the
   // manifest and this script to agree on.
   format: 'iife',
-  target: 'chrome116',
+  target: 'chrome120',
   platform: 'browser',
   sourcemap: true,
   logLevel: 'info',

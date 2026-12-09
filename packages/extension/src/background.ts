@@ -16,8 +16,12 @@
  * dwell in progress is kept the same way, so a worker restart mid-visit does
  * not lose the start time or silently double-count it.
  */
-import { advanceDwell, type ActiveDwell } from '@cloak/shared';
-import { PolicyClient, POLL_INTERVAL_MS, type PolicyState } from './policy-client.js';
+import {
+  advanceDwell,
+  EXTENSION_ALARM_PERIOD_MINUTES,
+  type ActiveDwell,
+} from '@cloak/shared';
+import { PolicyClient, type PolicyState } from './policy-client.js';
 import { decideNavigation } from './navigation.js';
 import { styleSheetFor } from './surfaces.js';
 import { hostToReport } from './activity.js';
@@ -187,10 +191,11 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(() => {
   void refresh();
 });
-// Alarms are the only timer that survives the worker being torn down. The
-// minimum period Chrome honours is one minute, so the poll interval is met by
-// also refreshing on every navigation — which is when it matters anyway.
-chrome.alarms.create(ALARM, { periodInMinutes: Math.max(1, POLL_INTERVAL_MS / 60_000) });
+// Alarms are the only timer that survives the worker being torn down. Every
+// 30 s (Chrome 120+), well inside the service's two-minute "unheard" timeout,
+// so an idle browser is never closed for a sleeping worker (VM finding B39).
+// Navigations refresh too, which is when it matters most.
+chrome.alarms.create(ALARM, { periodInMinutes: EXTENSION_ALARM_PERIOD_MINUTES });
 chrome.alarms.onAlarm.addListener(() => {
   void refresh();
 });

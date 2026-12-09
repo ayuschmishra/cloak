@@ -25,7 +25,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CORE_MAIN = join(ROOT, 'packages/core/dist/service/main.js');
+// Never the real service entry: it would apply a real block to this machine (B36).
+const CORE_MAIN = join(ROOT, 'scripts/core-without-enforcement.mjs');
 const TRANSPORT = join(ROOT, 'packages/core/dist/ipc/transport.js');
 const CLIENT = join(ROOT, 'packages/core/dist/ipc/client.js');
 const READ_SECRET = join(ROOT, 'packages/core/dist/keys/read-secret.js');

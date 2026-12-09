@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { STUDY_POLICY, DEEP_WORK_POLICY, CUSTOM_POLICY } from '../policy/defaults.js';
 import { NoopEnforcer, planFor, reliefPlanFor } from '../service/enforcer.js';
 import { enforcementFor } from './windows.js';
+import { BrowserGuard } from '../service/browser-guard.js';
 import { FakeCommandRunner, FakeFileStore } from './ports.js';
 import { EnforcementJournal } from './journal.js';
 import { DnsEnforcer, parseAdapters, parseDnsServers, parseRegQuery } from './dns.js';
@@ -539,6 +540,9 @@ describe('what the shipped service enforces with', () => {
     expect(enforcement?.firewall.name).toBe('firewall');
     expect(enforcement?.dns.name).toBe('dns');
     expect(enforcement?.processes.name).toBe('process');
+    // B41: the service once shipped without a browser guard, so allowlist
+    // blocks never closed a browser whose extension had gone quiet.
+    expect(enforcement?.browserGuard).toBeInstanceOf(BrowserGuard);
   });
 
   it('is nothing at all on a platform Cloak cannot enforce on', () => {

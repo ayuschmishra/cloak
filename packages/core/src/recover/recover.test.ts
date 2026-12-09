@@ -62,6 +62,32 @@ describe('with the journal intact', () => {
     expect(files.read(HOSTS)).toBe(ORIGINAL);
   });
 
+  it('puts private browsing back from the journal before clearing it (B42)', async () => {
+    new EnforcementJournal(files, JOURNAL, () => 1).begin({
+      adapter: 'incognito',
+      sessionId: 'sess-1',
+      data: {
+        priorRegistry: [
+          {
+            key: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge',
+            value: 'InPrivateModeAvailability',
+            data: null,
+            type: null,
+          },
+        ],
+      },
+    });
+    const report = await run();
+    expect(stepFor(report, 'private browsing')?.status).toBe('repaired');
+    expect(runner.matching('reg delete')).toEqual([
+      'reg delete HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge /v InPrivateModeAvailability /f',
+    ]);
+  });
+
+  it('reports private browsing as clean when the journal records no change', async () => {
+    expect(stepFor(await run(), 'private browsing')?.status).toBe('clean');
+  });
+
   it('reports DNS as clean when the journal records no DNS change', async () => {
     expect(stepFor(await run(), 'DNS settings')?.status).toBe('clean');
   });

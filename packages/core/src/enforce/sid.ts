@@ -10,7 +10,8 @@ import type { CommandRunner } from './ports.js';
  * the SID resolved fresh at apply time rather than cached, because the
  * interactive user can change across a fast user switch.
  *
- * Resolution goes through `explorer.exe`'s owning account rather than
+ * Resolution asks `Win32_ComputerSystem.UserName` (the console user) first,
+ * then falls back to `explorer.exe`'s owning account, rather than
  * `Get-Process -IncludeUserName`, which can refuse to report another session's
  * owner without the caller being interactively elevated — a restriction a
  * LocalSystem service does not need help clearing, but the WMI route
@@ -27,19 +28,28 @@ export interface InteractiveUser {
 const USER_SID_PATTERN = /^S-1-5-21-\d+-\d+-\d+-\d+$/;
 
 const RESOLVE_SCRIPT = [
-  '$p = Get-CimInstance Win32_Process -Filter "Name=\'explorer.exe\'" | Select-Object -First 1',
-  'if ($null -eq $p) { exit 1 }',
-  '$o = Invoke-CimMethod -InputObject $p -MethodName GetOwner',
-  'if ($o.ReturnValue -ne 0 -or [string]::IsNullOrEmpty($o.User)) { exit 2 }',
-  '$account = New-Object System.Security.Principal.NTAccount($o.Domain, $o.User)',
+  // The console user first: with two accounts signed in, the first
+  // explorer.exe can belong to the one in a background session, and the
+  // hard blocks would land in a hive nobody at the screen reads (VM
+  // finding B37). The explorer owner stays as the fallback, for when
+  // Win32_ComputerSystem reports no console user (e.g. over RDP).
+  '$name = (Get-CimInstance Win32_ComputerSystem).UserName',
+  'if ([string]::IsNullOrEmpty($name)) {',
+  '  $p = Get-CimInstance Win32_Process -Filter "Name=\'explorer.exe\'" | Select-Object -First 1',
+  '  if ($null -eq $p) { exit 1 }',
+  '  $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner',
+  '  if ($o.ReturnValue -ne 0 -or [string]::IsNullOrEmpty($o.User)) { exit 2 }',
+  '  $name = "$($o.Domain)\\$($o.User)"',
+  '}',
+  '$account = New-Object System.Security.Principal.NTAccount($name)',
   'try {',
   '  $sid = $account.Translate([System.Security.Principal.SecurityIdentifier]).Value',
   '} catch { exit 3 }',
-  'Write-Output "$sid`t$($o.Domain)\\$($o.User)"',
-].join('; ');
+  'Write-Output "$sid`t$name"',
+].join('\n');
 
 /**
- * Finds who is logged in interactively, by asking who owns `explorer.exe`.
+ * Finds who is at the screen: the console user, else who owns `explorer.exe`.
  *
  * Returns null rather than throwing when nobody is — there is no session to
  * lock down a Task Manager for, and the caller decides whether that is worth

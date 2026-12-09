@@ -32,7 +32,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomBytes } from 'node:crypto';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CORE = join(ROOT, 'packages', 'core', 'dist', 'service', 'main.js');
+// Never the real service entry: it would apply a real block to this machine (B36).
+const CORE = join(ROOT, 'scripts', 'core-without-enforcement.mjs');
 if (!existsSync(CORE)) {
   console.error(`\nThe core is not built — expected ${CORE}\nRun \`npx tsc --build\`.\n`);
   process.exit(2);

@@ -285,6 +285,18 @@ Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Mozilla\Firefox\DNSOverHTTPS'
 
 Or turn it back on in the browser's own settings, which does the same thing.
 
+During allowlist blocks Cloak also turns private browsing off (InPrivate in Edge, Incognito in
+Chrome and Brave). If private windows are still unavailable after a block has ended:
+
+```powershell
+Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name InPrivateModeAvailability -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Google\Chrome' -Name IncognitoModeAvailability -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave' -Name IncognitoModeAvailability -ErrorAction SilentlyContinue
+```
+
+If your organisation had set these values itself, the earlier values are in
+`enforcement.journal` on the line with `"adapter":"incognito"`.
+
 ---
 
 ## 6. Safe Mode

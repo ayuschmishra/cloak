@@ -193,7 +193,7 @@ These are enforced by review, tests and lint rules — please keep them.
 
 ## Further reading
 
-- [ENFORCEMENT.md](ENFORCEMENT.md) — the five enforcement layers and their limits
+- [ENFORCEMENT.md](ENFORCEMENT.md) — the seven enforcement layers and their limits
 - [RECOVERY.md](RECOVERY.md) — getting a machine back by hand
 - [HANDOFF.md](HANDOFF.md) — history, decisions and current status by phase
 - [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) — the phased plan
