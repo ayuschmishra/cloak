@@ -368,7 +368,10 @@ function WebsitesTab({
           <>
             <code>reddit.com</code> blocks the site and every subdomain ·{' '}
             <code>reddit.com/r/funny</code> one page · <code>*casino*</code> any address
-            with the word · <code>*.*</code> the entire internet
+            with the word
+            <br />
+            Tip: to block the entire internet, add <code>*.*</code> yourself, then put the
+            sites you still need in Website Exceptions.
           </>
         ) : (
           <>
@@ -624,6 +627,10 @@ function AppsTab({
             />
             Block every app that isn&rsquo;t on App Exceptions
           </label>
+          <p className="ct-help">
+            Off by default. Tick it only if you want every app closed except the ones in
+            App Exceptions.
+          </p>
           <label className="ct-check">
             <input
               type="checkbox"

@@ -53,12 +53,20 @@ async function tab(user: User, name: string) {
 }
 
 /** Switches a block on from the Blocks tab and starts it from the dialog. */
-async function startBlock(user: User, name = 'Study', length?: string) {
+async function startBlock(
+  user: User,
+  name = 'Study',
+  length?: string,
+  passcode?: string,
+) {
   await nav(user, 'Blocks');
   await user.click(await screen.findByRole('switch', { name: `${name} block` }));
   const dialog = await screen.findByRole('dialog', { name: `Start '${name}'` });
   if (length !== undefined) {
     await user.click(within(dialog).getByRole('button', { name: length }));
+  }
+  if (passcode !== undefined) {
+    await user.type(within(dialog).getByLabelText('Passcode to stop early'), passcode);
   }
   await user.click(within(dialog).getByRole('button', { name: /Start and lock/ }));
   await screen.findByRole('img', { name: /of the session remaining/ });
@@ -608,15 +616,10 @@ describe('R5 — a locked session offers no way to weaken itself', () => {
     ).toBeInTheDocument();
   });
 
-  it('lets Settings be opened mid-session, with nothing on it changeable', async () => {
+  it('has no stop-code tab in Settings: the passcode is set when a block starts', async () => {
     const { user } = await renderApp({ startLocked: true, stopCode: null });
     await nav(user, 'Settings');
-    await tab(user, 'Stop code');
-    await screen.findByText(/cannot be changed until it ends/);
-    expect(screen.getByLabelText('Stop code')).toBeDisabled();
-    expect(screen.getByLabelText('Confirm stop code')).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Set stop code/ })).toBeDisabled();
-    expect(screen.getByText('The two ways out')).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Stop code/ })).toBeNull();
   });
 
   it('renders no pause, end, or extend control on the dashboard', async () => {
@@ -643,63 +646,41 @@ describe('R5 — a locked session offers no way to weaken itself', () => {
   });
 });
 
-describe('you have to set a stop code before you can start', () => {
+describe('the passcode is asked for only when a block starts', () => {
   const openStart = async (stopCode: string | null) => {
-    const { user } = await renderApp({ stopCode });
+    const { user, core } = await renderApp({ stopCode });
     await nav(user, 'Blocks');
     await user.click(await screen.findByRole('switch', { name: 'Study block' }));
     const dialog = await screen.findByRole('dialog', { name: "Start 'Study'" });
-    return { user, dialog };
+    return { user, dialog, core };
   };
 
-  it('says so plainly, and does not offer Start at all', async () => {
+  it('offers Start straight away, with an optional passcode field', async () => {
+    const { dialog } = await openStart(null);
+    expect(within(dialog).getByRole('button', { name: /Start and lock/ })).toBeEnabled();
+    expect(within(dialog).getByLabelText('Passcode to stop early')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Set a stop code/ })).toBeNull();
+  });
+
+  it('says what leaving without a passcode means', async () => {
     const { dialog } = await openStart(null);
     expect(
-      within(dialog).getByRole('button', { name: /Set a stop code first/ }),
-    ).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: /Start and lock/ })).toBeNull();
-  });
-
-  it('explains why it matters rather than just refusing', async () => {
-    const { dialog } = await openStart(null);
-    expect(
-      within(dialog).getByText(/nothing but the 48-hour reset could end it early/),
+      within(dialog).getByText(
+        /Without a passcode, only the 48-hour reset can end it early/,
+      ),
     ).toBeInTheDocument();
   });
 
-  it('offers the way to fix it, one click away', async () => {
+  it('refuses a PIN that is too short, before it ever reaches the core', async () => {
     const { user, dialog } = await openStart(null);
-    await user.click(
-      within(dialog).getByRole('button', { name: /Set a stop code first/ }),
-    );
-    expect(await screen.findByLabelText('Stop code')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Stop code/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await user.type(within(dialog).getByLabelText('Passcode to stop early'), '12');
+    expect(within(dialog).getByText(/at least 4 digits/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /Start and lock/ })).toBeDisabled();
   });
 
-  it('does not nag once a code exists', async () => {
-    const { dialog } = await openStart('2468');
-    expect(
-      within(dialog).queryByRole('button', { name: /Set a stop code first/ }),
-    ).toBeNull();
-    expect(
-      within(dialog).getByRole('button', { name: /Start and lock/ }),
-    ).toBeInTheDocument();
-  });
-
-  it('lets the code be set and then starts, in one go', async () => {
-    const { user, dialog } = await openStart(null);
-    await user.click(
-      within(dialog).getByRole('button', { name: /Set a stop code first/ }),
-    );
-    await user.type(await screen.findByLabelText('Stop code'), '4821');
-    await user.type(screen.getByLabelText('Confirm stop code'), '4821');
-    await user.click(screen.getByRole('button', { name: /Set stop code/ }));
-    await screen.findByText(/Stop code saved/);
-
-    await startBlock(user);
+  it('sets the passcode and starts, in one go', async () => {
+    const { user } = await renderApp({ stopCode: null });
+    await startBlock(user, 'Study', undefined, '4821');
     expect(screen.getByRole('button', { name: /End with your PIN/ })).toBeInTheDocument();
   });
 });
@@ -753,7 +734,7 @@ describe('starting a block', () => {
     const dialog = await screen.findByRole('dialog', { name: "Start 'Study'" });
     expect(
       within(dialog).getByText(
-        /The 48-hour reset always works, even if you forget your code/,
+        /The 48-hour reset always works, even if you forget your passcode/,
       ),
     ).toBeInTheDocument();
   });
@@ -1008,15 +989,6 @@ describe('honesty about what Cloak does', () => {
 });
 
 describe('the stop code', () => {
-  async function setCode(user: User, code = '4821'): Promise<void> {
-    await nav(user, 'Settings');
-    await tab(user, 'Stop code');
-    await user.type(await screen.findByLabelText('Stop code'), code);
-    await user.type(screen.getByLabelText('Confirm stop code'), code);
-    await user.click(screen.getByRole('button', { name: /Set stop code/ }));
-    await screen.findByText(/Stop code saved/);
-  }
-
   it('is not offered on the dashboard when none is set', async () => {
     await renderApp({ startLocked: true, stopCode: null });
     expect(screen.queryByRole('button', { name: /End with your/ })).toBeNull();
@@ -1025,8 +997,7 @@ describe('the stop code', () => {
 
   it('is set between sessions and then ends the next one', async () => {
     const { user } = await renderApp({ stopCode: null });
-    await setCode(user);
-    await startBlock(user, 'Study', '45 min');
+    await startBlock(user, 'Study', '45 min', '4821');
 
     await user.click(screen.getByRole('button', { name: /End with your PIN/ }));
     await screen.findByRole('dialog', { name: /End session with your stop code/ });
@@ -1039,8 +1010,7 @@ describe('the stop code', () => {
 
   it('keeps the session running when the code is wrong', async () => {
     const { user } = await renderApp({ stopCode: null });
-    await setCode(user);
-    await startBlock(user, 'Study', '45 min');
+    await startBlock(user, 'Study', '45 min', '4821');
 
     await user.click(screen.getByRole('button', { name: /End with your PIN/ }));
     await user.type(await screen.findByLabelText('Stop PIN'), '0000');
@@ -1055,8 +1025,7 @@ describe('the stop code', () => {
 
   it('always points at the 48-hour reset as well — design rule R1', async () => {
     const { user } = await renderApp({ stopCode: null });
-    await setCode(user);
-    await startBlock(user, 'Study', '45 min');
+    await startBlock(user, 'Study', '45 min', '4821');
     await user.click(screen.getByRole('button', { name: /End with your PIN/ }));
     expect(
       await screen.findByText(
@@ -1070,40 +1039,6 @@ describe('the stop code', () => {
     expect(
       await screen.findByRole('dialog', { name: 'Master reset' }),
     ).toBeInTheDocument();
-  });
-
-  it('refuses a PIN that is too short, before it ever reaches the core', async () => {
-    const { user } = await renderApp({ stopCode: null });
-    await nav(user, 'Settings');
-    await tab(user, 'Stop code');
-    await user.type(await screen.findByLabelText('Stop code'), '12');
-    await user.type(screen.getByLabelText('Confirm stop code'), '12');
-    await user.click(screen.getByRole('button', { name: /Set stop code/ }));
-    expect(await screen.findByText(/at least 4 digits/)).toBeInTheDocument();
-  });
-
-  it('catches a mistyped confirmation', async () => {
-    const { user } = await renderApp({ stopCode: null });
-    await nav(user, 'Settings');
-    await tab(user, 'Stop code');
-    await user.type(await screen.findByLabelText('Stop code'), '4821');
-    await user.type(screen.getByLabelText('Confirm stop code'), '4822');
-    await user.click(screen.getByRole('button', { name: /Set stop code/ }));
-    expect(await screen.findByText(/do not match/)).toBeInTheDocument();
-  });
-
-  it('needs the current code before it can be removed', async () => {
-    const { user } = await renderApp({ stopCode: null });
-    await setCode(user);
-    await user.click(screen.getByRole('button', { name: 'Remove' }));
-    await user.type(await screen.findByLabelText('Current stop code'), '0000');
-    await user.click(screen.getByRole('button', { name: /Remove stop code/ }));
-    expect(await screen.findByText(/PIN is not correct/)).toBeInTheDocument();
-
-    await user.clear(screen.getByLabelText('Current stop code'));
-    await user.type(screen.getByLabelText('Current stop code'), '4821');
-    await user.click(screen.getByRole('button', { name: /Remove stop code/ }));
-    expect(await screen.findByText(/only way out/)).toBeInTheDocument();
   });
 });
 
@@ -1125,7 +1060,7 @@ describe('startup, window and notification settings', () => {
 
   it('has Cold Turkey’s settings tabs', async () => {
     await renderWithShell(new MemoryShell());
-    for (const name of ['Preferences', 'Notifications', 'Stop code', 'Recovery']) {
+    for (const name of ['Preferences', 'Notifications', 'Recovery']) {
       expect(screen.getByRole('tab', { name: new RegExp(name) })).toBeInTheDocument();
     }
   });
@@ -1501,14 +1436,15 @@ describe('the block editor', () => {
     expect(within(dialog).queryByText(/can’t open/)).toBeNull();
   });
 
-  it('cannot remove the entire internet at an allowlist level', async () => {
-    // Study is Strict, which always blocks every site not excepted.
+  it('can remove the entire internet even at Strict', async () => {
+    // *.* is always the user's own choice, never pinned by the lockdown level.
     const { user } = await renderApp();
     const dialog = await openEditor(user);
     await user.click(within(dialog).getByRole('option', { name: '*.*' }));
-    expect(
-      within(dialog).getByRole('button', { name: 'Remove selected' }),
-    ).toBeDisabled();
+    const remove = within(dialog).getByRole('button', { name: 'Remove selected' });
+    expect(remove).toBeEnabled();
+    await user.click(remove);
+    expect(within(dialog).queryByRole('option', { name: '*.*' })).toBeNull();
   });
 
   it('imports a plain-text list into Websites, and says what it skipped', async () => {
