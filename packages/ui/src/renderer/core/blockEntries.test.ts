@@ -58,7 +58,7 @@ describe('Cold Turkey’s list grammar', () => {
     expect(add(w, '*.*')).toEqual(w);
   });
 
-  it('removes the entire internet at Light, but never at Strict', () => {
+  it('removes the entire internet at every level — it is always the user’s choice', () => {
     const light = add(empty, '*.*');
     const cleared = apply(
       light,
@@ -68,12 +68,12 @@ describe('Cold Turkey’s list grammar', () => {
 
     const strict = { ...empty, defaultAction: 'block' as const };
     const [entry] = websiteEntries(strict, 'strict', 'block');
-    expect(entry?.removable).toBe(false);
-    const kept = apply(
+    expect(entry?.removable).toBe(true);
+    const opened = apply(
       strict,
       removeWebsiteEntries(strict, 'strict', 'block', new Set(['everything'])),
     );
-    expect(kept.defaultAction).toBe('block');
+    expect(blocksEverything(opened)).toBe(false);
   });
 
   it('adds exceptions to the allow side', () => {

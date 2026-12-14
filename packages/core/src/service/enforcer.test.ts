@@ -74,3 +74,32 @@ describe('reliefPlanFor', () => {
     expect(relief.policy.youtube).toEqual(real.policy.youtube);
   });
 });
+
+describe('planFor — blocking every site is the user’s choice', () => {
+  it('enforces an allowlist at strict only when the block blocks everything', () => {
+    const open = {
+      ...STUDY_POLICY,
+      lockdown: 'strict' as const,
+      websites: { ...STUDY_POLICY.websites, defaultAction: 'allow' as const },
+    };
+    expect(planFor(open, 's').capabilities.websiteAllowlist).toBe(false);
+
+    const withStar = {
+      ...open,
+      websites: {
+        ...open.websites,
+        urlRules: [{ pattern: '*.*', action: 'deny' as const }],
+      },
+    };
+    expect(planFor(withStar, 's').capabilities.websiteAllowlist).toBe(true);
+  });
+
+  it('never enforces an allowlist at light, even with *.*', () => {
+    const light = {
+      ...STUDY_POLICY,
+      lockdown: 'light' as const,
+      websites: { ...STUDY_POLICY.websites, defaultAction: 'block' as const },
+    };
+    expect(planFor(light, 's').capabilities.websiteAllowlist).toBe(false);
+  });
+});

@@ -234,22 +234,40 @@ export interface ProfileSeed {
   readonly policy: Policy;
 }
 
+/**
+ * A preset as it is first offered: nothing blocked wholesale.
+ *
+ * Blocking the entire internet (`*.*`) or every app is a choice the user makes
+ * in the block's lists, never one a preset makes for them. The preset keeps its
+ * exceptions, so adding `*.*` or ticking "Block every app" turns it into the
+ * allowlist it describes.
+ */
+function openByDefault(policy: Policy): Policy {
+  return {
+    ...policy,
+    websites: { ...policy.websites, defaultAction: 'allow' },
+    apps: { ...policy.apps, defaultAction: 'allow' },
+  };
+}
+
 export const BUILT_IN_PROFILES: readonly ProfileSeed[] = Object.freeze([
   {
     id: 'builtin-study',
     name: 'Study',
     icon: 'graduation-cap',
     accent: 'green',
-    description: 'Coursework, papers and approved lectures. Everything else is closed.',
-    policy: STUDY_POLICY,
+    description:
+      'Coursework, papers and approved lectures. Add *.* to close everything else.',
+    policy: openByDefault(STUDY_POLICY),
   },
   {
     id: 'builtin-deep-work',
     name: 'Deep Work',
     icon: 'brain',
     accent: 'violet',
-    description: 'Maximum lockdown, minimal breaks. For work that needs no internet.',
-    policy: DEEP_WORK_POLICY,
+    description:
+      'Maximum lockdown, minimal breaks. Add *.* for work that needs no internet.',
+    policy: openByDefault(DEEP_WORK_POLICY),
   },
   {
     id: 'builtin-coding',
@@ -257,7 +275,7 @@ export const BUILT_IN_PROFILES: readonly ProfileSeed[] = Object.freeze([
     icon: 'terminal',
     accent: 'blue',
     description: 'Repos, docs, package registries and your editor. No feeds.',
-    policy: CODING_POLICY,
+    policy: openByDefault(CODING_POLICY),
   },
   {
     id: 'builtin-custom',

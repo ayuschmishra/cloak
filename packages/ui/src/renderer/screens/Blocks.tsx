@@ -8,7 +8,12 @@ import type {
   Profile,
   ScheduleRule,
 } from '@cloak/shared';
-import { BREAK_HARD_MAX_MS, LOCKDOWN_LEVELS, capabilitiesFor } from '@cloak/shared';
+import {
+  BREAK_HARD_MAX_MS,
+  LOCKDOWN_LEVELS,
+  capabilitiesFor,
+  validateStopCode,
+} from '@cloak/shared';
 import { Dialog, InfoLine, SectionTitle, Switch } from '../components/ct.js';
 import { BlockEditor, type EditorTab } from '../components/BlockEditor.js';
 import { ScheduleDialog } from '../components/WeekSchedule.js';
@@ -18,6 +23,7 @@ import { Slider, Toggle } from '../components/editors.js';
 import { Icon } from '../components/Icon.js';
 import type { CoreClient } from '../core/CoreClient.js';
 import { humanDuration, minuteOfDayLabel } from '../core/format.js';
+import { blocksEverything } from '../core/blockEntries.js';
 
 type Open =
   | { readonly kind: 'edit'; readonly id: string; readonly tab?: EditorTab }
@@ -94,7 +100,7 @@ export function Blocks({
   onStopRequest,
   onSaveSchedule,
   onDeleteSchedule,
-  onSetStopCode,
+  startingId = null,
 }: {
   core?: CoreClient;
   state: CoreState;
@@ -110,14 +116,21 @@ export function Blocks({
   onDelete: (id: string) => void;
   onExport: (id: string) => void;
   onImport: (text: string) => void;
-  onStart: (profileId: string, minutes: number) => void;
+  /** `passcode` is set as the stop code first; null keeps the current one. */
+  onStart: (profileId: string, minutes: number, passcode: string | null) => void;
   onStopRequest: () => void;
   onSaveSchedule: (rule: ScheduleRule) => void;
   onDeleteSchedule: (id: string) => void;
-  onSetStopCode: () => void;
+  /** A block whose start is in flight: its switch shows on straight away. */
+  startingId?: string | null;
 }): JSX.Element {
   const locked = state.sessionState === 'locked';
-  const runningId = locked ? (state.snapshot?.profileId ?? null) : null;
+  // Any state that has a snapshot is a block on its way in or running; showing
+  // only `locked` left the switch off while enforcement was already applying.
+  const runningId =
+    state.snapshot !== null && state.sessionState !== 'idle'
+      ? state.snapshot.profileId
+      : startingId;
   const [open, setOpen] = useState<Open | null>(() =>
     quickStartMinutes !== null && profiles[0] !== undefined && !locked
       ? { kind: 'start', id: profiles[0].id }
@@ -244,7 +257,7 @@ export function Blocks({
                 <Switch
                   label={`${p.name} block`}
                   checked={running}
-                  disabled={locked && !running}
+                  disabled={locked ? !running : running}
                   onChange={() =>
                     running ? onStopRequest() : setOpen({ kind: 'start', id: p.id })
                   }
@@ -371,13 +384,9 @@ export function Blocks({
           profile={current}
           stopCodeConfigured={state.stopCode.configured}
           initialMinutes={quickStartMinutes ?? 60}
-          onStart={(minutes) => {
+          onStart={(minutes, passcode) => {
             setOpen(null);
-            onStart(current.id, minutes);
-          }}
-          onSetStopCode={() => {
-            setOpen(null);
-            onSetStopCode();
+            onStart(current.id, minutes, passcode);
           }}
           onClose={() => setOpen(null)}
           nowWallClock={state.nowWallClock}
@@ -523,7 +532,7 @@ function BreaksForm({
 const LEVEL_TEXT: Record<LockdownLevel, string> = {
   light: 'Blocks the websites you list. Apps are left alone.',
   strict:
-    'Blocks every website not in Website Exceptions, closes blocked apps, and blocks Task Manager, the clock and account settings, and the installer.',
+    'Blocks the websites you list, closes blocked apps, and blocks Task Manager, the clock and account settings, and the installer.',
   maximum: 'Everything in Strict, plus blocking VPNs and proxies.',
 };
 
@@ -548,15 +557,7 @@ function LockdownForm({
               value={l}
               checked={policy.lockdown === l}
               disabled={locked}
-              onChange={() =>
-                onPatch((p) => ({
-                  ...p,
-                  lockdown: l,
-                  websites: capabilitiesFor(l).websiteAllowlist
-                    ? { ...p.websites, defaultAction: 'block' }
-                    : p.websites,
-                }))
-              }
+              onChange={() => onPatch((p) => ({ ...p, lockdown: l }))}
             />
             <span className="ct-level-name">{LEVEL_NAME[l]}</span>
             <span className="ct-level-text">{LEVEL_TEXT[l]}</span>
@@ -564,7 +565,10 @@ function LockdownForm({
         ))}
       </div>
       <ul className="ct-guards">
-        <Guard on={caps.websiteAllowlist} label="Every website not excepted is blocked" />
+        <Guard
+          on={caps.websiteAllowlist && blocksEverything(policy.websites)}
+          label="Every website not excepted is blocked (add *.* to turn on)"
+        />
         <Guard on={caps.appTermination} label="Blocked apps are closed" />
         <Guard on={caps.firewallRules} label="Per-app firewall rules" />
         <Guard on={caps.dnsLock} label="DNS pinned, DNS-over-HTTPS blocked" />
@@ -591,17 +595,21 @@ function StartDialog({
   initialMinutes,
   nowWallClock,
   onStart,
-  onSetStopCode,
   onClose,
 }: {
   profile: Profile;
   stopCodeConfigured: boolean;
   initialMinutes: number;
   nowWallClock: number;
-  onStart: (minutes: number) => void;
-  onSetStopCode: () => void;
+  onStart: (minutes: number, passcode: string | null) => void;
   onClose: () => void;
 }): JSX.Element {
+  const [passcode, setPasscode] = useState('');
+  const typed = passcode.trim() === '' ? null : passcode;
+  const passcodeProblem =
+    typed === null
+      ? null
+      : validateStopCode(typed, /^\d+$/.test(typed) ? 'pin' : 'passphrase');
   const [mode, setMode] = useState<'for' | 'until'>('for');
   const [minutes, setMinutes] = useState(initialMinutes);
   const [untilMinute, setUntilMinute] = useState(() => {
@@ -623,20 +631,14 @@ function StartDialog({
           <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
-          {stopCodeConfigured ? (
-            <button
-              type="button"
-              className="btn primary"
-              disabled={!valid}
-              onClick={() => onStart(length)}
-            >
-              <Icon name="lock" size={13} /> Start and lock
-            </button>
-          ) : (
-            <button type="button" className="btn primary" onClick={onSetStopCode}>
-              Set a stop code first
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn primary"
+            disabled={!valid || passcodeProblem !== null}
+            onClick={() => onStart(length, typed)}
+          >
+            <Icon name="lock" size={13} /> Start and lock
+          </button>
         </>
       }
     >
@@ -704,13 +706,32 @@ function StartDialog({
             <span className="dim">({humanDuration(untilLength * 60_000)})</span>
           </label>
         )}
+        <label className="col" style={{ gap: 6 }}>
+          Passcode to stop early (optional)
+          <input
+            className="field"
+            type="password"
+            autoComplete="new-password"
+            aria-label="Passcode to stop early"
+            placeholder={
+              stopCodeConfigured
+                ? 'Leave empty to keep your current passcode'
+                : '4+ digit PIN or 8+ character phrase'
+            }
+            value={passcode}
+            onChange={(e) => setPasscode(e.target.value)}
+          />
+          {passcodeProblem !== null && (
+            <span className="ct-note warn">{passcodeProblem}</span>
+          )}
+        </label>
         <p className="ct-help">
           Once started, <strong>{profile.name}</strong> can&rsquo;t be edited, shortened
           or switched off — closing Cloak or restarting won&rsquo;t end it.{' '}
-          {stopCodeConfigured
-            ? 'Your stop code ends it early.'
-            : 'You haven’t set a stop code yet, so nothing but the 48-hour reset could end it early.'}{' '}
-          The 48-hour reset always works, even if you forget your code.
+          {typed !== null || stopCodeConfigured
+            ? 'Your passcode ends it early.'
+            : 'Without a passcode, only the 48-hour reset can end it early.'}{' '}
+          The 48-hour reset always works, even if you forget your passcode.
         </p>
       </div>
     </Dialog>

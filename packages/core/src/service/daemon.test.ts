@@ -1408,7 +1408,7 @@ describe('profiles', () => {
         lockdown: 'strict',
         websites: {
           ...(study as Profile).policy.websites,
-          defaultAction: 'allow',
+          deny: ['not a domain'],
         },
       },
     };

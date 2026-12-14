@@ -5,7 +5,7 @@ import type {
   WebsitePolicy,
   WebsiteUrlRule,
 } from '@cloak/shared';
-import { WEBSITE_CATEGORIES, capabilitiesFor, displayNameOf } from '@cloak/shared';
+import { WEBSITE_CATEGORIES, displayNameOf } from '@cloak/shared';
 import {
   ENTIRE_INTERNET_PATTERN,
   mergeDomains,
@@ -76,14 +76,12 @@ export function websiteEntries(
   const out: ListEntry[] = [];
   const action = side === 'block' ? 'deny' : 'allow';
   if (side === 'block' && blocksEverything(w)) {
-    const required = capabilitiesFor(lockdown).websiteAllowlist;
+    // Always the user's own choice, so always removable, at every level.
     out.push({
       key: 'everything',
       label: ENTIRE_INTERNET_PATTERN,
-      removable: !required,
-      note: required
-        ? `${lockdown} lockdown always blocks every site that is not in Website Exceptions.`
-        : 'The entire internet. Add the sites you still need to Website Exceptions.',
+      removable: true,
+      note: 'The entire internet. Add the sites you still need to Website Exceptions.',
     });
   }
   const domains = side === 'block' ? w.deny : w.allow;
@@ -114,7 +112,7 @@ export function removeWebsiteEntries(
   const patch: {
     -readonly [K in keyof WebsitePolicy]?: WebsitePolicy[K];
   } = {};
-  const removeAll = keys.has('everything') && !capabilitiesFor(lockdown).websiteAllowlist;
+  const removeAll = keys.has('everything');
   patch.urlRules = w.urlRules.filter(
     (r) =>
       r.action !== action ||

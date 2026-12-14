@@ -136,7 +136,7 @@ describe('starting a session', () => {
     const { engine } = harness();
     const bad: Policy = {
       ...STUDY_POLICY,
-      websites: { ...STUDY_POLICY.websites, defaultAction: 'allow' },
+      websites: { ...STUDY_POLICY.websites, deny: ['not a domain'] },
     };
     await expect(start(engine, 25 * MIN, bad)).rejects.toMatchObject({
       code: 'E_INVALID_POLICY',

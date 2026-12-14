@@ -115,12 +115,6 @@ export function validatePolicy(policy: Policy): readonly ValidationIssue[] {
 
   // ── websites ──────────────────────────────────────────────────────────────
   const caps = capabilitiesFor(policy.lockdown);
-  if (caps.websiteAllowlist && policy.websites.defaultAction === 'allow') {
-    err(
-      'websites.defaultAction',
-      `${policy.lockdown} lockdown is allowlist-first, so anything unmatched must be blocked.`,
-    );
-  }
 
   for (const rule of [...policy.websites.allow, ...policy.websites.deny]) {
     if (parseHostRule(rule) === null) {

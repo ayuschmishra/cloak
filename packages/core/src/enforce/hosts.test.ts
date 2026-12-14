@@ -217,10 +217,19 @@ describe('what gets blocked', () => {
       plan({ ...CUSTOM_POLICY, lockdown: 'light', websites }),
     );
     const strict = blockedHostsFor(
+      plan({
+        ...CUSTOM_POLICY,
+        lockdown: 'strict',
+        websites: { ...websites, defaultAction: 'block' as const },
+      }),
+    );
+    // Strict alone is not an allowlist: blocking everything is the user's *.*.
+    const strictOpen = blockedHostsFor(
       plan({ ...CUSTOM_POLICY, lockdown: 'strict', websites }),
     );
 
     expect(light).toHaveLength(0);
+    expect(strictOpen).toHaveLength(0);
     expect(strict).toContain('tiktok.com');
     expect(strict.length).toBeGreaterThan(50);
   });

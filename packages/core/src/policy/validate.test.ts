@@ -101,13 +101,13 @@ describe('the way out is not configuration any more', () => {
 });
 
 describe('lockdown coherence', () => {
-  it('rejects an allow-by-default website policy at strict or above', () => {
-    const bad: Policy = {
+  it('accepts allow-by-default at strict: blocking everything (*.*) is the user’s choice', () => {
+    const open: Policy = {
       ...STUDY_POLICY,
       lockdown: 'strict',
       websites: { ...STUDY_POLICY.websites, defaultAction: 'allow' },
     };
-    expect(errorsOf(bad)).toContain('websites.defaultAction');
+    expect(errorsOf(open)).toEqual([]);
   });
 
   it('accepts allow-by-default at light, which is a denylist', () => {
@@ -169,7 +169,7 @@ describe('assertPolicyValid', () => {
       websites: {
         ...STUDY_POLICY.websites,
         defaultAction: 'allow',
-        allow: ['bad domain'],
+        allow: ['bad domain', 'worse domain'],
         deny: ['also bad'],
       },
     };
